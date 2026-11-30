@@ -197,7 +197,7 @@ def pwa_icon(size: int, char_sheet: Path) -> Image.Image:
         import json
         meta = json.loads(char_sheet.with_suffix('.json').read_text())
         r = meta['animations']['sprint']['row']
-        fr = sheet.crop((4 * 64, r * 64, 5 * 64, r * 64 + 64))
+        fr = sheet.crop((4 * 64, r * 96 + 32, 5 * 64, r * 96 + 96))
         img.alpha_composite(fr, (0, -6))
     except Exception:
         pass

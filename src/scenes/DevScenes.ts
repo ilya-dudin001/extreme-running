@@ -86,11 +86,11 @@ export class LabScene extends BaseScene {
       while (this.acc >= 1) { this.acc -= 1; this.frame = (this.frame + 1) % a.frames; }
     }
     const meta = this.meta();
-    this.sprite.setFrame(a.row * meta.columns + this.frame).setScale(this.zoom).setOrigin(a.originX / 64, a.originY / 64);
+    this.sprite.setFrame(a.row * meta.columns + this.frame).setScale(this.zoom).setOrigin(a.originX / meta.frameWidth, a.originY / meta.frameHeight);
     const g = this.marker;
     g.clear();
     g.lineStyle(1, 0xe74c2c).lineBetween(150, 190, 190, 190).lineBetween(170, 170, 170, 210);
-    g.lineStyle(1, 0xf6c843, 0.5).strokeRect(170 - a.originX * this.zoom, 190 - a.originY * this.zoom, 64 * this.zoom, 64 * this.zoom);
+    g.lineStyle(1, 0xf6c843, 0.5).strokeRect(170 - a.originX * this.zoom, 190 - a.originY * this.zoom, meta.frameWidth * this.zoom, meta.frameHeight * this.zoom);
     this.info.setText([
       `CHAR ${this.char.toUpperCase()}`,
       `ANIM ${this.anim + 1}/${this.names.length}`,

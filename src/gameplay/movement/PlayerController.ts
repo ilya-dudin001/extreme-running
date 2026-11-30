@@ -22,6 +22,8 @@ export interface ControllerSnapshot {
 }
 
 const EPS = 0.001;
+/** pole_swing orientations in the sprite sheet */
+export const POLE_FRAMES = 24;
 
 /**
  * Deterministic kinematic parkour controller. Position is the feet centre.
@@ -211,7 +213,7 @@ export class PlayerController {
       }
       this.vx = approach(this.vx, 0, 600 * dt);
       this.physics(dt, false);
-      if (this.stateTime >= 0.35) this.setState(this.speed > 20 ? 'RUN' : 'IDLE');
+      if (this.stateTime >= 0.45) this.setState(this.speed > 20 ? 'RUN' : 'IDLE');
       return;
     }
     if (s === 'ROLL') {
@@ -322,7 +324,7 @@ export class PlayerController {
     else if (sp > 150) next = 'SPRINT';
     else if (sp < c.runSpeed * 0.7 && (this.state === 'IDLE' || this.state === 'START_RUN')) next = 'START_RUN';
     else next = 'RUN';
-    if (this.state === 'LAND_SOFT' && this.stateTime < 0.12) next = 'LAND_SOFT';
+    if (this.state === 'LAND_SOFT' && this.stateTime < 0.16) next = 'LAND_SOFT';
     if (this.state === 'SPRINT' && sp > 140 && next === 'RUN') next = 'SPRINT';
     this.setState(next);
   }
@@ -541,7 +543,7 @@ export class PlayerController {
       }
       return;
     }
-    if (this.state === 'JUMP_START' && this.stateTime > 0.12) this.setState('AIRBORNE');
+    if (this.state === 'JUMP_START' && this.stateTime > 0.14) this.setState('AIRBORNE');
     if (this.state === 'WALL_JUMP' && this.stateTime > 0.25) this.setState('AIRBORNE');
     if (this.state === 'POLE_RELEASE' && this.stateTime > 0.2) this.setState('AIRBORNE');
     if (this.state === 'AIRBORNE' && this.vy > 40) this.setState('FALL');
@@ -835,9 +837,9 @@ export class PlayerController {
   // Vaults (scripted displacement)
   // -------------------------------------------------------------------------
   private startVault(plan: VaultPlan): void {
-    const sp = Math.max(this.speed, 115);
+    const sp = Math.max(this.speed, 100);
     const dist = Math.abs(plan.x1 - this.x);
-    let dur = Math.max(0.28, Math.min(0.62, dist / sp));
+    let dur = Math.max(0.4, Math.min(0.78, (dist / sp) * 1.15));
     if (plan.trick === 'monkey_vault') dur *= 1.1;
     this.script = {
       t: 0, dur, x0: this.x, y0: this.y, x1: plan.x1, y1: plan.y1, peakY: plan.peakY,
@@ -853,7 +855,9 @@ export class PlayerController {
     if (!S) { this.setState('FALL'); return; }
     S.t += dt;
     const u = Math.min(1, S.t / S.dur);
-    this.x = S.x0 + (S.x1 - S.x0) * u;
+    // eased horizontal travel: slight push-off and soft touchdown instead of a constant slide
+    const ux = u + 0.12 * Math.sin(Math.PI * u) * (1 - u);
+    this.x = S.x0 + (S.x1 - S.x0) * Math.min(1, ux);
     const base = S.y0 + (S.y1 - S.y0) * u;
     const mid = S.y0 + (S.y1 - S.y0) * 0.5;
     const arc = Math.max(0, mid - S.peakY);
@@ -988,6 +992,34 @@ export class PlayerController {
   }
 
   // -------------------------------------------------------------------------
+  // Context prompt (UI hint: which button does something useful right now)
+  // -------------------------------------------------------------------------
+  prompt(): 'up' | 'down' | 'trick' | null {
+    const c = this.cfg;
+    if (this.state === 'LEDGE_HANG') return 'up';
+    if (this.state === 'WALL_SLIDE') return 'up';
+    if (this.state === 'POLE_SWING' && this.pole) {
+      const ph = this.pole.phi * this.facing, om = this.pole.omega * this.facing;
+      return ph > 0.35 && om > 0 ? 'up' : null;
+    }
+    if (GROUND_STATES.has(this.state) && this.grounded && this.state !== 'ROLL' && this.state !== 'STUMBLE') {
+      const obs = findObstacleAhead(this.world, this, c.vaultReach + this.speed * 0.06);
+      if (obs && planVault(this.world, this, obs)) return 'up';
+      const wall = findWallAhead(this.world, this, c.wallReach + 6);
+      if (wall && this.speed >= c.wallRunMinSpeed && !this.wallRunUsed && wall.topY < this.y - 50) return 'up';
+      return null;
+    }
+    if (this.state === 'FALL' || this.state === 'AIRBORNE') {
+      if (this.vy > c.hardLandingSpeed * 0.8) {
+        const g = this.world.groundBelow(this.x - this.hw, this.x + this.hw, this.y, this.vy * 0.3 + 6);
+        if (g) return 'down';
+      }
+      if (this.vy < 120 && this.clearanceBelow() > 60) return 'trick';
+    }
+    return null;
+  }
+
+  // -------------------------------------------------------------------------
   // Visual mapping
   // -------------------------------------------------------------------------
   visual(): VisualState {
@@ -1002,11 +1034,11 @@ export class PlayerController {
       case 'RAIL_BALANCE': v.anim = 'rail_balance'; v.speedScale = Math.max(0.5, this.speed / 100); break;
       case 'DECELERATE': v.anim = 'decelerate'; v.progress = prog(0.25); break;
       case 'TURN': v.anim = 'turn'; v.progress = prog(c.turnDuration); break;
-      case 'JUMP_START': v.anim = 'jump_start'; v.progress = prog(0.12); break;
+      case 'JUMP_START': v.anim = 'jump_start'; v.progress = prog(0.14); break;
       case 'AIRBORNE': case 'POLE_RELEASE': v.anim = 'airborne'; break;
       case 'FALL': v.anim = 'fall'; break;
-      case 'LAND_SOFT': v.anim = 'land_soft'; v.progress = prog(0.16); break;
-      case 'LAND_HARD': v.anim = 'land_hard'; v.progress = prog(0.35); break;
+      case 'LAND_SOFT': v.anim = 'land_soft'; v.progress = prog(0.2); break;
+      case 'LAND_HARD': v.anim = 'land_hard'; v.progress = prog(0.45); break;
       case 'ROLL': v.anim = 'roll'; v.progress = prog(c.rollDuration); break;
       case 'VAULT_LOW': case 'VAULT_HIGH': case 'MONKEY_VAULT':
         v.anim = this.state === 'VAULT_LOW' ? 'vault_low' : this.state === 'VAULT_HIGH' ? 'vault_high' : 'monkey_vault';
@@ -1029,8 +1061,8 @@ export class PlayerController {
         if (this.pole) {
           v.anchored = true; v.anchorX = this.pole.ax; v.anchorY = this.pole.ay;
           const rel = this.pole.phi * this.facing;
-          const idx = ((Math.round(rel / (Math.PI / 8)) % 16) + 16) % 16;
-          v.progress = (idx + 0.5) / 16;
+          const idx = ((Math.round(rel / ((2 * Math.PI) / POLE_FRAMES)) % POLE_FRAMES) + POLE_FRAMES) % POLE_FRAMES;
+          v.progress = (idx + 0.5) / POLE_FRAMES;
         }
         break;
       case 'STUMBLE': v.anim = 'stumble'; v.progress = prog(c.stumbleDuration * (this.brutal ? 1.5 : 1)); break;
@@ -1048,5 +1080,5 @@ function approach(v: number, target: number, delta: number): number {
 
 function quality(s: Script): number {
   // faster entry = cleaner execution
-  return Math.max(0.8, Math.min(1.3, s.endSpeed / 125));
+  return Math.max(0.8, Math.min(1.3, s.endSpeed / 108));
 }

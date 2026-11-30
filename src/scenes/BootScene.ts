@@ -39,7 +39,7 @@ export class PreloadScene extends Phaser.Scene {
 
     this.load.setPath('assets/');
     for (const c of ['dex', 'nova']) {
-      this.load.spritesheet(c, `characters/${c}.png`, { frameWidth: 64, frameHeight: 64 });
+      this.load.spritesheet(c, `characters/${c}.png`, { frameWidth: 64, frameHeight: 96 });
       this.load.json(`${c}_meta`, `characters/${c}.json`);
     }
     for (const t of TIMES) {

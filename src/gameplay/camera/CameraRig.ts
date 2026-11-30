@@ -27,23 +27,23 @@ export class CameraRig {
 
   update(dt: number, t: CameraTarget): void {
     const W = this.cam.width, Hh = this.cam.height;
-    const speedK = Math.min(1, Math.max(0.35, Math.abs(t.vx) / 125));
+    const speedK = Math.min(1, Math.max(0.35, Math.abs(t.vx) / 108));
     const targetLook = t.facing * this.lookAhead * speedK;
-    this.look += (targetLook - this.look) * (1 - Math.exp(-2.2 * dt));
+    this.look += (targetLook - this.look) * (1 - Math.exp(-1.6 * dt));
     const desiredX = t.x + this.look - W / 2;
-    this.cx += (desiredX - this.cx) * (1 - Math.exp(-7 * dt));
+    this.cx += (desiredX - this.cx) * (1 - Math.exp(-4.5 * dt));
     // vertical: re-centre when grounded/hanging; follow falls immediately when leaving the frame band
     const stable = t.grounded || t.state === 'LEDGE_HANG' || t.state === 'WALL_SLIDE';
     const desiredBase = t.y - Hh * 0.62;
     if (stable || Math.abs(desiredBase - this.baseY) > this.deadZone * 2.5) {
-      if (Math.abs(desiredBase - this.baseY) > (stable ? 2 : this.deadZone)) this.baseY += (desiredBase - this.baseY) * (1 - Math.exp(-(stable ? 3.5 : 5) * dt));
+      if (Math.abs(desiredBase - this.baseY) > (stable ? 2 : this.deadZone)) this.baseY += (desiredBase - this.baseY) * (1 - Math.exp(-(stable ? 2.6 : 4) * dt));
     }
     // keep the runner inside a safe vertical band even mid-air
     const top = t.y - 50 - Hh * 0.15;
     const bottom = t.y - Hh * 0.85;
     if (this.baseY > top) this.baseY = top;
     if (this.baseY < bottom) this.baseY = bottom;
-    this.cy += (this.baseY - this.cy) * (1 - Math.exp(-8 * dt));
+    this.cy += (this.baseY - this.cy) * (1 - Math.exp(-6 * dt));
     this.apply();
   }
 

@@ -6,7 +6,7 @@ export function build() {
   const b = new LevelBuilder({ id: 'harbor', theme: 'harbor', timeOfDay: 'day', width: 0, music: 'track_industrial', ambient: 'water', unlockStars: 0, facades: ['warehouse', 'concrete'], seed: 110 });
   b.start(GROUND, 200, 'dock', [{ t: 'crate', at: 120 }]);
   b.containers(460, [{ at: 30, h: 1 }, { at: 110, h: 2 }, { at: 200, h: 3 }, { at: 290, h: 2 }, { at: 380, h: 1 }], [], { flag: { id: 'f1', stack: 2 } });
-  b.water(220, [{ at: 40, w: 40, dy: 6 }, { at: 130, w: 40, dy: 6 }], 'none', { flag: { id: 'f2', pier: 1 } });
+  b.water(220, [{ at: 22, w: 58, dy: 6 }, { at: 108, w: 60, dy: 6 }, { at: 192, w: 28, dy: 6 }], 'none', { flag: { id: 'f2', pier: 1 } });
   b.ground(160, [{ t: 'crate', at: 60 }, { t: 'checkpoint', at: 20, id: 'cp1' }], 'dock');
   b.building(260, -100, 'warehouse', [{ t: 'vent', at: 120 }], { flag: { id: 'f3', at: 230 } });
   b.street(300, 0, 'poles', [{ t: 'crates2', at: 120 }], { style: 'dock' });

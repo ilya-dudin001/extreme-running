@@ -44,6 +44,16 @@ export class BotBrain {
   /** extra rollout reward per trick (QA bots use it to satisfy challenge objectives) */
   preferTricks: Record<string, number> = {};
 
+  /** Reward the tricks a challenge mission asks for (used by QA and the demo autopilot). */
+  preferObjectives(objectives: { kind: string; trick?: string }[] = []): this {
+    for (const o of objectives) {
+      if (o.kind !== 'trick' || !o.trick) continue;
+      const names = o.trick === 'vault' ? ['vault_low', 'vault_high', 'monkey_vault'] : o.trick === 'any_roll' ? ['roll', 'landing_roll'] : [o.trick];
+      for (const n of names) this.preferTricks[n] = 60;
+    }
+    return this;
+  }
+
   constructor(readonly route: BotRoute, readonly difficulty: BotDifficulty, seed = 1) {
     this.prof = PROFILES[difficulty];
     this.rng = mulberry32(seed);

@@ -30,11 +30,7 @@ export function simulateMission(level: LevelData, def: MissionDef, route: BotRou
   const sp = level.spawns.find((s) => s.id === def.spawn)!;
   const c = new PlayerController(world, sp.x, sp.y);
   const bot = new BotBrain(route, difficulty, seed);
-  for (const o of def.objectives ?? []) {
-    if (o.kind !== 'trick') continue;
-    const names = o.trick === 'vault' ? ['vault_low', 'vault_high', 'monkey_vault'] : o.trick === 'any_roll' ? ['roll', 'landing_roll'] : [o.trick];
-    for (const n of names) bot.preferTricks[n] = 60;
-  }
+  bot.preferObjectives(def.objectives);
   const flow = new FlowSystem();
   const m = new MissionRuntime(ignoreTimeLimit ? { ...def, timeLimit: 600 } : def, level);
   let mistakes = 0, respawns = 0;

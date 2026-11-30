@@ -17,7 +17,7 @@ export function build() {
   b.building(300, 0, 'panel', [{ t: 'crate', at: 120 }, { t: 'barrier', at: 220 }]);
   b.finish('finish', b.x - 60, b.R);
   const missions = [
-    challenge(b, [{ kind: 'trick', trick: 'landing_roll', count: 1 }, { kind: 'trick', trick: 'ledge_climb', count: 2 }], ['Hard Hat Required', 'Climb the scaffolds, drop off the beams and roll out of every big landing.'], ['Каска обязательна', 'Заберись по лесам, спрыгни с балок и уйди в кувырок после каждого большого приземления.'], { tutorial: [] }),
+    challenge(b, [{ kind: 'trick', trick: 'landing_roll', count: 1 }, { kind: 'trick', trick: 'ledge_climb', count: 1 }, { kind: 'trick', trick: 'vault', count: 2 }], ['Hard Hat Required', 'Climb the scaffolds, drop off the beams and roll out of every big landing.'], ['Каска обязательна', 'Заберись по лесам, спрыгни с балок и уйди в кувырок после каждого большого приземления.'], { tutorial: [] }),
     sprint(b, 'hard', ['Topping Out', 'The site foreman was a traceur once. Prove you are faster.'], ['Под крышу', 'Прораб когда-то занимался паркуром. Докажи, что ты быстрее.']),
     flagHunt(b, ['Survey Markers', 'The surveyors left five flags on the scaffolds, beams and in the dirt.'], ['Геодезические метки', 'Геодезисты оставили пять флагов на лесах, балках и в грязи.']),
     scoreRun(b, ['Steel and Concrete', 'Every beam is a stage. Put on a show.'], ['Сталь и бетон', 'Каждая балка - сцена. Устрой шоу.']),

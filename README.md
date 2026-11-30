@@ -62,14 +62,14 @@ to the home screen (Android Chrome, iOS Safari "Add to Home Screen"). Saves live
 
 ## Controls
 
-**Classic (default, auto-run):** ←/→ start or turn · tap forward = vault / wall run · hold forward =
-sprint (and climb when hanging) · ↑ jump / climb / wall jump · ↓ roll / drop / landing roll ·
-in the air ↑ or forward = front flip, back = back flip · Space contextual · Esc pause · R restart.
+**Classic (default, auto-run):** ←/→ start or turn · hold forward = sprint (and climb when
+hanging) · ↑ = the move in front of you (jump, vault, wall run, climb, wall jump, release a bar) ·
+↓ roll / drop / landing roll · ◎ Space = trick (flip in the air, hold back = back flip) · Esc pause ·
+R restart. An arrow above the runner shows which button does something right now.
 
-**Modern:** A/D move · Space jump · W/↑/E contextual (vault, climb, flip) · S/↓ roll/drop ·
-Shift sprint · back + W/E in the air = back flip.
+**Modern:** A/D move · Space or W jump / contextual move / climb · E trick · S/↓ roll/drop · Shift sprint.
 
-**Touch:** two pads (◀ ▶ and ▼ ◎ ▲) + pause; size, opacity and left-handed layout in Settings.
+**Touch:** two pads (◀ ▶ and ▼ ◎ ▲, ◎ = trick) + pause; size, opacity and left-handed layout in Settings.
 **Gamepad:** d-pad/stick, A, B, X, RB, Start.
 
 ## Project layout

@@ -55,6 +55,8 @@ export class GameScene extends Phaser.Scene {
   /** attract/demo mode: the AI drives the player along the mission's par route */
   private autopilot: BotBrain | null = null;
   lastEvents: string[] = [];
+  private promptText!: Phaser.GameObjects.BitmapText;
+  private promptT = 0;
 
   constructor() { super('Game'); }
 
@@ -83,6 +85,7 @@ export class GameScene extends Phaser.Scene {
     this.levelRenderer = new LevelRenderer(this, level);
     this.levelRenderer.build(def.flags ?? [], def.checkpoints ?? [], def.finish);
     this.fx = new Fx(this);
+    this.promptText = this.add.bitmapText(0, 0, 'big', '').setOrigin(0.5, 1).setDepth(DEPTH.fx).setTint(COLORS.gold);
 
     const sp = level.spawns.find((s) => s.id === def.spawn)!;
     this.ctrl = new PlayerController(this.world, sp.x, sp.y);
@@ -123,7 +126,7 @@ export class GameScene extends Phaser.Scene {
     this.camRig.snap(this.camTarget());
     this.lastX = this.ctrl.x;
 
-    this.autopilot = new URLSearchParams(location.search).has('demo') && def.parRoute ? new BotBrain(def.parRoute, 'perfect', def.parSeed ?? 7) : null;
+    this.autopilot = new URLSearchParams(location.search).has('demo') && def.parRoute ? new BotBrain(def.parRoute, 'perfect', def.parSeed ?? 7).preferObjectives(def.objectives) : null;
     this.countdown = def.type === 'sprint' ? 3.2 : 0.9;
     this.scene.launch('Hud', { game: this });
     layout.setInGame(true);
@@ -393,6 +396,16 @@ export class GameScene extends Phaser.Scene {
       this.ghost.sprite.sprite.setVisible(!!f && this.running);
       if (f) this.ghost.sprite.place(f.a, f.p, f.f, f.x, f.y, dt);
     }
+    // contextual button prompt above the runner
+    const pr = this.running && App.save.data.settings.hints ? c.prompt() : null;
+    this.promptT += dt;
+    if (pr) {
+      const ch = pr === 'up' ? '↑' : pr === 'down' ? '↓' : '◎';
+      const px = v.anchored ? v.anchorX : c.x;
+      const py = (v.anchored ? v.anchorY - 4 : c.y - 42) + Math.round(Math.sin(this.promptT * 8) * 1.5);
+      this.promptText.setText(ch).setPosition(Math.round(px), Math.round(py)).setVisible(true)
+        .setAlpha(pr === 'trick' ? 0.55 : 1).setTint(pr === 'down' ? COLORS.blue : pr === 'trick' ? COLORS.ink : COLORS.gold);
+    } else this.promptText.setVisible(false);
     this.camRig.update(dt, this.camTarget());
     this.levelRenderer.update(this.cameras.main, this.time.now);
     this.fx.update(dt);

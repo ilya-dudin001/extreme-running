@@ -1,6 +1,20 @@
 # Progress
 
-_Last updated: 2026-11-30_
+_Last updated: 2026-11-30 (v0.2 flow pass)_
+
+## v0.2 — smoother pacing and clearer trick controls
+* Research: only text sources were readable (Pocket Gamer review/preview: auto-run, moves from
+  directional buttons near scenery, "fluid", "top-notch" animation). No speed/timing data or key
+  mapping of the original exists in accessible sources; the videos could not be watched here.
+* Pace: run 125→108, sprint 190→165 px/s, softer accel/decel, lower gravity (floatier arcs),
+  longer vaults/rolls/climbs/flips/turns, larger input buffers and vault reach, softer camera.
+* Animation: denser frames (run 16, flips 18, roll 17, vaults 14–16, climb 18, pole 24), eased
+  rotations instead of 45° steps, taller 64×96 frames (fixed head clipping during ledge climbs).
+* Controls: flips only on the ◎ trick button (no more accidental somersaults from ↑ or direction
+  taps in the air); ↑ is always "the move in front of you"; on-screen ↑/↓/◎ prompts (toggle in
+  Settings). Touch ◎ is the trick button in both schemes.
+* All 45 missions re-verified by the AI on the new physics (medals/time limits regenerated);
+  87 unit + 18 e2e tests pass.
 
 ## Status by phase
 

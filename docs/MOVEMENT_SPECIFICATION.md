@@ -14,24 +14,24 @@ Phaser), contextual queries in `src/gameplay/interactions/ContextResolver.ts`, t
 * Step-up of ≤4.5 px (stairs, curbs) while running/rolling.
 * Invisible walls at both world edges.
 
-## Tuning (initial values, all editable live in the debug overlay)
+## Tuning (v0.2 "flow" pass — smoother, slightly slower; all editable live in the debug overlay)
 
 | Parameter | Value | Note |
 |---|---|---|
-| walk / run / sprint | 65 / 125 / 190 px/s | sprint = hold forward (Classic) or Shift (Modern) |
-| ground accel / sprint accel / decel | 650 / 260 / 500 px/s² | |
-| gravity / fall multiplier / max fall | 900 px/s² / ×1.1 / 900 px/s | |
-| jump velocity | −300 px/s | apex ≈ 50 px, ≈ 81 px gap at run, ≈ 124 px at sprint |
-| air control | 0.35 | |
-| coyote / jump buffer / action buffer / roll buffer | 90 / 110 / 120 / 200 ms | |
-| hard / brutal landing | 430 / 780 px/s impact | ≈ 93 px / ≈ 300 px drop |
-| vault reach | 26 px + 0.06 s × speed | contextual actions never fire from further away |
+| walk / run / sprint | 55 / 108 / 165 px/s | sprint = hold forward (Classic) or Shift (Modern) |
+| ground accel / sprint accel / decel | 420 / 200 / 420 px/s² | softer starts and stops |
+| gravity / fall multiplier / max fall | 780 px/s² / ×1.05 / 820 px/s | floatier arcs |
+| jump velocity | −285 px/s | apex ≈ 52 px, airtime ≈ 0.73 s, ≈ 79 px gap at run, ≈ 120 px at sprint |
+| air control | 0.30 | |
+| coyote / jump buffer / action buffer / roll buffer | 120 / 160 / 180 / 280 ms | more forgiving timing |
+| hard / brutal landing | 390 / 700 px/s impact | ≈ 93 px / ≈ 300 px drop |
+| vault reach | 34 px + 0.06 s × speed | contextual actions never fire from further away |
 | low / high vault max height | 14 / 28 px | monkey vault for wide (≥26 px) obstacles |
 | wall run | ≥95 px/s entry, −300 px/s × speed factor, 0.45 g, ≤0.4 s, once per airtime | reaches ledges ≈110 px up |
 | wall jump | 165, −290 px/s; max 3 in a row, only 2 score | anti-farming |
 | ledge grab window | hands −6…+16 px around the corner, falling or wall-running | validated: open top, free hang space |
 | pole | radius 20 px pendulum, pump 5 rad/s², forward release launch 150–235 px/s | |
-| flips | 0.42 s front / 0.46 s back; need 26 px clearance below | landing mid-flip = major mistake |
+| flips | 0.50 s front / 0.55 s back; need 26 px clearance below | landing mid-flip = major mistake |
 
 ## States
 
@@ -130,12 +130,24 @@ stateDiagram-v2
   RESPAWN --> IDLE
 ```
 
+## Pacing & smoothness (v0.2)
+* Scripted vaults last 0.40–0.78 s with eased horizontal travel (push-off, soft touchdown).
+* Roll 0.6 s, ledge climb 0.8 s, turn 0.3 s, stumble 0.7 s, hard landing 0.45 s.
+* Animations: 16-frame run/sprint cycles, flips 18 frames and roll 17 frames rotating with
+  ease-in-out (tuck in → fast mid-rotation → open out, ≤ 30° per frame instead of 45° jumps),
+  vaults 14–16 frames, ledge climb 18 frames, 24 pole orientations, 64×96 frames (no clipping).
+* Camera follows with softer smoothing (horizontal 4.5/s, look-ahead 1.6/s, vertical 2.6–6/s).
+
 ## Contextual action language
 
 One button family, consistent meaning:
-* **Up / jump** near a low obstacle → speed vault; medium → dash vault; wide → monkey vault; at a
-  tall wall while fast → wall run; otherwise jump. Hanging → climb. On a wall → wall jump.
-* **Forward tap (Classic) / W·E (Modern)** = contextual-only (never a plain jump), in the air = flip.
+* **↑ (Classic) / Space·W (Modern)** = the move for what is in front of you: near a low obstacle →
+  speed vault; medium → dash vault; wide → monkey vault; at a tall wall while fast → wall run;
+  otherwise jump. Hanging → climb. On a wall → wall jump. On a bar → release. **↑ never flips.**
+* **◎ trick button (Space/E, touch ◎)**: in the air → front flip, holding back → back flip; on the
+  ground → same contextual move as ↑. Directions never trigger flips.
+* An on-screen prompt above the runner shows ↑ (move available), ↓ (roll now) or ◎ (flip possible);
+  it can be switched off in Settings.
 * **Down** → roll; on a one-way → drop through; at a roof edge → lower into a hang; just before a
   big landing → landing roll.
 

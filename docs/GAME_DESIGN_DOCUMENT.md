@@ -18,13 +18,13 @@ A retro 2D arcade parkour game for the browser, in the spirit of the 2007 featur
 collision and abilities; each has the full animation set (31 animations, 218 frames).
 
 ## Controls
-* **Classic (default):** auto-run once started. ←/→ start/turn, forward tap = contextual
-  (vault / wall run), hold forward = sprint and auto-climb, ↑ jump/climb/wall-jump, ↓ roll /
-  drop / landing roll, Space = contextual alias, in the air: ↑ or forward = front flip, back =
-  back flip. Esc pause, R restart.
-* **Modern:** A/D or ←/→ move, Space jump, W/↑/E contextual (vault, climb, flip), S/↓ roll/drop,
-  Shift sprint, back + W/E in air = back flip.
-* **Touch:** ◀ ▶ (move pad) and ▼ ◎ ▲ (action pad), pause button; multitouch, configurable size,
+* **Classic (default):** auto-run once started. ←/→ start/turn, hold forward = sprint and
+  auto-climb, forward tap = contextual move, ↑ = the move in front of you (jump / vault / wall run /
+  climb / wall jump / bar release), ↓ roll / drop / landing roll, ◎ (Space) = trick: flip in the
+  air (hold back = back flip). Esc pause, R restart. A prompt above the runner shows what to press.
+* **Modern:** A/D or ←/→ move, Space or W jump / contextual / climb, S roll/drop, E = trick,
+  Shift sprint.
+* **Touch:** ◀ ▶ (move pad) and ▼ ◎(trick) ▲ (action pad), pause button; multitouch, configurable size,
   opacity and left-handed layout. **Gamepad:** d-pad/stick, A jump/action, B down, X context,
   RB sprint, Start pause.
 

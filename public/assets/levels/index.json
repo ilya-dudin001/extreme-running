@@ -13,11 +13,11 @@
      "type": "challenge",
      "nameKey": "m.rooftops_1.name",
      "briefKey": "m.rooftops_1.brief",
-     "timeLimit": 27,
+     "timeLimit": 30,
      "medals": {
-      "gold": 7.3,
-      "silver": 8.9,
-      "bronze": 27
+      "gold": 8.3,
+      "silver": 10.2,
+      "bronze": 30
      }
     },
     {
@@ -25,11 +25,11 @@
      "type": "challenge",
      "nameKey": "m.rooftops_2.name",
      "briefKey": "m.rooftops_2.brief",
-     "timeLimit": 53,
+     "timeLimit": 63,
      "medals": {
-      "gold": 16.5,
-      "silver": 20.2,
-      "bronze": 53
+      "gold": 20.2,
+      "silver": 24.7,
+      "bronze": 63
      }
     },
     {
@@ -37,11 +37,11 @@
      "type": "sprint",
      "nameKey": "m.rooftops_3.name",
      "briefKey": "m.rooftops_3.brief",
-     "timeLimit": 46,
+     "timeLimit": 48,
      "medals": {
-      "gold": 22.2,
-      "silver": 27.2,
-      "bronze": 46
+      "gold": 23.3,
+      "silver": 28.6,
+      "bronze": 48
      },
      "rival": "easy"
     },
@@ -50,12 +50,12 @@
      "type": "flags",
      "nameKey": "m.rooftops_4.name",
      "briefKey": "m.rooftops_4.brief",
-     "timeLimit": 75,
+     "timeLimit": 66,
      "flags": 5,
      "medals": {
-      "gold": 33.2,
-      "silver": 40.7,
-      "bronze": 75
+      "gold": 28.7,
+      "silver": 35.2,
+      "bronze": 66
      }
     },
     {
@@ -63,12 +63,12 @@
      "type": "score",
      "nameKey": "m.rooftops_5.name",
      "briefKey": "m.rooftops_5.brief",
-     "timeLimit": 56,
-     "targetScore": 4350,
+     "timeLimit": 59,
+     "targetScore": 1600,
      "medals": {
-      "bronze": 4350,
-      "silver": 7150,
-      "gold": 10550
+      "bronze": 1600,
+      "silver": 2650,
+      "gold": 3900
      }
     }
    ]
@@ -85,11 +85,11 @@
      "type": "challenge",
      "nameKey": "m.park_1.name",
      "briefKey": "m.park_1.brief",
-     "timeLimit": 48,
+     "timeLimit": 55,
      "medals": {
-      "gold": 16.9,
-      "silver": 20.7,
-      "bronze": 48
+      "gold": 19.7,
+      "silver": 24.1,
+      "bronze": 55
      }
     },
     {
@@ -97,11 +97,11 @@
      "type": "sprint",
      "nameKey": "m.park_2.name",
      "briefKey": "m.park_2.brief",
-     "timeLimit": 37,
+     "timeLimit": 42,
      "medals": {
-      "gold": 16.9,
-      "silver": 17.4,
-      "bronze": 37
+      "gold": 19.7,
+      "silver": 21.5,
+      "bronze": 42
      },
      "rival": "normal"
     },
@@ -110,12 +110,12 @@
      "type": "flags",
      "nameKey": "m.park_3.name",
      "briefKey": "m.park_3.brief",
-     "timeLimit": 44,
+     "timeLimit": 49,
      "flags": 5,
      "medals": {
-      "gold": 18.2,
-      "silver": 22.3,
-      "bronze": 44
+      "gold": 20.3,
+      "silver": 24.9,
+      "bronze": 49
      }
     },
     {
@@ -123,12 +123,12 @@
      "type": "score",
      "nameKey": "m.park_4.name",
      "briefKey": "m.park_4.brief",
-     "timeLimit": 45,
-     "targetScore": 3850,
+     "timeLimit": 51,
+     "targetScore": 3600,
      "medals": {
-      "bronze": 3850,
-      "silver": 6300,
-      "gold": 9300
+      "bronze": 3600,
+      "silver": 5900,
+      "gold": 8700
      }
     }
    ]
@@ -145,11 +145,11 @@
      "type": "challenge",
      "nameKey": "m.downtown_1.name",
      "briefKey": "m.downtown_1.brief",
-     "timeLimit": 57,
+     "timeLimit": 67,
      "medals": {
-      "gold": 20.8,
-      "silver": 25.5,
-      "bronze": 57
+      "gold": 24.6,
+      "silver": 30.1,
+      "bronze": 67
      }
     },
     {
@@ -157,11 +157,11 @@
      "type": "sprint",
      "nameKey": "m.downtown_2.name",
      "briefKey": "m.downtown_2.brief",
-     "timeLimit": 44,
+     "timeLimit": 50,
      "medals": {
-      "gold": 20.6,
-      "silver": 20.6,
-      "bronze": 44
+      "gold": 22.7,
+      "silver": 22.7,
+      "bronze": 50
      },
      "rival": "normal"
     },
@@ -170,12 +170,12 @@
      "type": "flags",
      "nameKey": "m.downtown_3.name",
      "briefKey": "m.downtown_3.brief",
-     "timeLimit": 56,
+     "timeLimit": 58,
      "flags": 5,
      "medals": {
-      "gold": 24.1,
-      "silver": 29.6,
-      "bronze": 56
+      "gold": 25,
+      "silver": 30.7,
+      "bronze": 58
      }
     },
     {
@@ -183,12 +183,12 @@
      "type": "score",
      "nameKey": "m.downtown_4.name",
      "briefKey": "m.downtown_4.brief",
-     "timeLimit": 54,
-     "targetScore": 1550,
+     "timeLimit": 61,
+     "targetScore": 850,
      "medals": {
-      "bronze": 1550,
-      "silver": 2500,
-      "gold": 3700
+      "bronze": 850,
+      "silver": 1400,
+      "gold": 2100
      }
     }
    ]
@@ -205,11 +205,11 @@
      "type": "challenge",
      "nameKey": "m.warehouse_1.name",
      "briefKey": "m.warehouse_1.brief",
-     "timeLimit": 55,
+     "timeLimit": 66,
      "medals": {
-      "gold": 19.8,
-      "silver": 24.3,
-      "bronze": 55
+      "gold": 24.2,
+      "silver": 29.6,
+      "bronze": 66
      }
     },
     {
@@ -217,11 +217,11 @@
      "type": "sprint",
      "nameKey": "m.warehouse_2.name",
      "briefKey": "m.warehouse_2.brief",
-     "timeLimit": 42,
+     "timeLimit": 46,
      "medals": {
-      "gold": 19.8,
-      "silver": 20.7,
-      "bronze": 42
+      "gold": 22.3,
+      "silver": 27.4,
+      "bronze": 46
      },
      "rival": "normal"
     },
@@ -230,12 +230,12 @@
      "type": "flags",
      "nameKey": "m.warehouse_3.name",
      "briefKey": "m.warehouse_3.brief",
-     "timeLimit": 62,
+     "timeLimit": 74,
      "flags": 5,
      "medals": {
-      "gold": 26.8,
-      "silver": 32.8,
-      "bronze": 62
+      "gold": 32.7,
+      "silver": 40.1,
+      "bronze": 74
      }
     },
     {
@@ -243,12 +243,12 @@
      "type": "score",
      "nameKey": "m.warehouse_4.name",
      "briefKey": "m.warehouse_4.brief",
-     "timeLimit": 51,
-     "targetScore": 1000,
+     "timeLimit": 57,
+     "targetScore": 1400,
      "medals": {
-      "bronze": 1000,
-      "silver": 1650,
-      "gold": 2450
+      "bronze": 1400,
+      "silver": 2300,
+      "gold": 3400
      }
     }
    ]
@@ -265,11 +265,11 @@
      "type": "sprint",
      "nameKey": "m.railway_1.name",
      "briefKey": "m.railway_1.brief",
-     "timeLimit": 49,
+     "timeLimit": 54,
      "medals": {
-      "gold": 20.5,
-      "silver": 20.5,
-      "bronze": 49
+      "gold": 26.3,
+      "silver": 26.3,
+      "bronze": 54
      },
      "rival": "normal"
     },
@@ -278,12 +278,12 @@
      "type": "flags",
      "nameKey": "m.railway_2.name",
      "briefKey": "m.railway_2.brief",
-     "timeLimit": 63,
+     "timeLimit": 65,
      "flags": 5,
      "medals": {
-      "gold": 27.2,
-      "silver": 33.3,
-      "bronze": 63
+      "gold": 28.5,
+      "silver": 34.9,
+      "bronze": 65
      }
     },
     {
@@ -291,12 +291,12 @@
      "type": "score",
      "nameKey": "m.railway_3.name",
      "briefKey": "m.railway_3.brief",
-     "timeLimit": 60,
-     "targetScore": 5350,
+     "timeLimit": 65,
+     "targetScore": 4700,
      "medals": {
-      "bronze": 5350,
-      "silver": 8750,
-      "gold": 12950
+      "bronze": 4700,
+      "silver": 7750,
+      "gold": 11450
      }
     }
    ]
@@ -313,11 +313,11 @@
      "type": "challenge",
      "nameKey": "m.riverside_1.name",
      "briefKey": "m.riverside_1.brief",
-     "timeLimit": 53,
+     "timeLimit": 63,
      "medals": {
-      "gold": 19.2,
-      "silver": 23.5,
-      "bronze": 53
+      "gold": 23.2,
+      "silver": 28.4,
+      "bronze": 63
      }
     },
     {
@@ -325,11 +325,11 @@
      "type": "sprint",
      "nameKey": "m.riverside_2.name",
      "briefKey": "m.riverside_2.brief",
-     "timeLimit": 35,
+     "timeLimit": 42,
      "medals": {
-      "gold": 15.9,
-      "silver": 19.5,
-      "bronze": 35
+      "gold": 20,
+      "silver": 23.5,
+      "bronze": 42
      },
      "rival": "normal"
     },
@@ -338,12 +338,12 @@
      "type": "flags",
      "nameKey": "m.riverside_3.name",
      "briefKey": "m.riverside_3.brief",
-     "timeLimit": 48,
+     "timeLimit": 54,
      "flags": 5,
      "medals": {
-      "gold": 20,
-      "silver": 24.6,
-      "bronze": 48
+      "gold": 23.1,
+      "silver": 28.3,
+      "bronze": 54
      }
     },
     {
@@ -351,12 +351,12 @@
      "type": "score",
      "nameKey": "m.riverside_4.name",
      "briefKey": "m.riverside_4.brief",
-     "timeLimit": 43,
-     "targetScore": 1800,
+     "timeLimit": 52,
+     "targetScore": 2000,
      "medals": {
-      "bronze": 1800,
-      "silver": 3000,
-      "gold": 4400
+      "bronze": 2000,
+      "silver": 3250,
+      "gold": 4850
      }
     }
    ]
@@ -373,11 +373,11 @@
      "type": "challenge",
      "nameKey": "m.construction_1.name",
      "briefKey": "m.construction_1.brief",
-     "timeLimit": 54,
+     "timeLimit": 58,
      "medals": {
-      "gold": 19.4,
-      "silver": 23.8,
-      "bronze": 54
+      "gold": 21.1,
+      "silver": 25.8,
+      "bronze": 58
      }
     },
     {
@@ -385,11 +385,11 @@
      "type": "sprint",
      "nameKey": "m.construction_2.name",
      "briefKey": "m.construction_2.brief",
-     "timeLimit": 41,
+     "timeLimit": 48,
      "medals": {
-      "gold": 19.4,
-      "silver": 22.6,
-      "bronze": 41
+      "gold": 21.8,
+      "silver": 21.8,
+      "bronze": 48
      },
      "rival": "hard"
     },
@@ -398,12 +398,12 @@
      "type": "flags",
      "nameKey": "m.construction_3.name",
      "briefKey": "m.construction_3.brief",
-     "timeLimit": 56,
+     "timeLimit": 66,
      "flags": 5,
      "medals": {
-      "gold": 24,
-      "silver": 29.5,
-      "bronze": 56
+      "gold": 28.8,
+      "silver": 35.3,
+      "bronze": 66
      }
     },
     {
@@ -411,12 +411,12 @@
      "type": "score",
      "nameKey": "m.construction_4.name",
      "briefKey": "m.construction_4.brief",
-     "timeLimit": 51,
-     "targetScore": 3050,
+     "timeLimit": 59,
+     "targetScore": 1650,
      "medals": {
-      "bronze": 3050,
-      "silver": 5000,
-      "gold": 7350
+      "bronze": 1650,
+      "silver": 2700,
+      "gold": 3950
      }
     }
    ]
@@ -433,11 +433,11 @@
      "type": "sprint",
      "nameKey": "m.oldtown_1.name",
      "briefKey": "m.oldtown_1.brief",
-     "timeLimit": 38,
+     "timeLimit": 41,
      "medals": {
-      "gold": 17.6,
-      "silver": 20.8,
-      "bronze": 38
+      "gold": 19.4,
+      "silver": 22.3,
+      "bronze": 41
      },
      "rival": "normal"
     },
@@ -446,12 +446,12 @@
      "type": "flags",
      "nameKey": "m.oldtown_2.name",
      "briefKey": "m.oldtown_2.brief",
-     "timeLimit": 61,
+     "timeLimit": 70,
      "flags": 5,
      "medals": {
-      "gold": 26.5,
-      "silver": 32.4,
-      "bronze": 61
+      "gold": 30.8,
+      "silver": 37.8,
+      "bronze": 70
      }
     },
     {
@@ -459,12 +459,12 @@
      "type": "score",
      "nameKey": "m.oldtown_3.name",
      "briefKey": "m.oldtown_3.brief",
-     "timeLimit": 47,
-     "targetScore": 750,
+     "timeLimit": 51,
+     "targetScore": 500,
      "medals": {
-      "bronze": 750,
-      "silver": 1250,
-      "gold": 1800
+      "bronze": 500,
+      "silver": 600,
+      "gold": 900
      }
     }
    ]
@@ -481,11 +481,11 @@
      "type": "challenge",
      "nameKey": "m.commercial_1.name",
      "briefKey": "m.commercial_1.brief",
-     "timeLimit": 55,
+     "timeLimit": 66,
      "medals": {
-      "gold": 19.6,
-      "silver": 24.1,
-      "bronze": 55
+      "gold": 24.1,
+      "silver": 29.6,
+      "bronze": 66
      }
     },
     {
@@ -493,11 +493,11 @@
      "type": "sprint",
      "nameKey": "m.commercial_2.name",
      "briefKey": "m.commercial_2.brief",
-     "timeLimit": 42,
+     "timeLimit": 47,
      "medals": {
-      "gold": 19.6,
-      "silver": 20.6,
-      "bronze": 42
+      "gold": 22.8,
+      "silver": 28,
+      "bronze": 47
      },
      "rival": "normal"
     },
@@ -506,12 +506,12 @@
      "type": "flags",
      "nameKey": "m.commercial_3.name",
      "briefKey": "m.commercial_3.brief",
-     "timeLimit": 68,
+     "timeLimit": 80,
      "flags": 5,
      "medals": {
-      "gold": 29.9,
-      "silver": 36.6,
-      "bronze": 68
+      "gold": 35.7,
+      "silver": 43.7,
+      "bronze": 80
      }
     },
     {
@@ -519,12 +519,12 @@
      "type": "score",
      "nameKey": "m.commercial_4.name",
      "briefKey": "m.commercial_4.brief",
-     "timeLimit": 51,
-     "targetScore": 1750,
+     "timeLimit": 58,
+     "targetScore": 550,
      "medals": {
-      "bronze": 1750,
-      "silver": 2850,
-      "gold": 4200
+      "bronze": 550,
+      "silver": 950,
+      "gold": 1400
      }
     }
    ]
@@ -541,11 +541,11 @@
      "type": "sprint",
      "nameKey": "m.harbor_1.name",
      "briefKey": "m.harbor_1.brief",
-     "timeLimit": 40,
+     "timeLimit": 48,
      "medals": {
-      "gold": 18.5,
-      "silver": 22.7,
-      "bronze": 40
+      "gold": 23.5,
+      "silver": 28.8,
+      "bronze": 48
      },
      "rival": "hard"
     },
@@ -554,12 +554,12 @@
      "type": "flags",
      "nameKey": "m.harbor_2.name",
      "briefKey": "m.harbor_2.brief",
-     "timeLimit": 60,
+     "timeLimit": 63,
      "flags": 5,
      "medals": {
-      "gold": 25.8,
-      "silver": 31.7,
-      "bronze": 60
+      "gold": 27.1,
+      "silver": 33.3,
+      "bronze": 63
      }
     },
     {
@@ -567,12 +567,12 @@
      "type": "score",
      "nameKey": "m.harbor_3.name",
      "briefKey": "m.harbor_3.brief",
-     "timeLimit": 49,
-     "targetScore": 2350,
+     "timeLimit": 59,
+     "targetScore": 2000,
      "medals": {
-      "bronze": 2350,
-      "silver": 3850,
-      "gold": 5700
+      "bronze": 2000,
+      "silver": 3250,
+      "gold": 4800
      }
     }
    ]
@@ -589,11 +589,11 @@
      "type": "challenge",
      "nameKey": "m.financial_1.name",
      "briefKey": "m.financial_1.brief",
-     "timeLimit": 66,
+     "timeLimit": 80,
      "medals": {
-      "gold": 24.1,
-      "silver": 29.6,
-      "bronze": 66
+      "gold": 30.2,
+      "silver": 37,
+      "bronze": 80
      }
     },
     {
@@ -601,11 +601,11 @@
      "type": "sprint",
      "nameKey": "m.financial_2.name",
      "briefKey": "m.financial_2.brief",
-     "timeLimit": 50,
+     "timeLimit": 61,
      "medals": {
-      "gold": 23.9,
-      "silver": 23.9,
-      "bronze": 50
+      "gold": 27.9,
+      "silver": 27.9,
+      "bronze": 61
      },
      "rival": "hard"
     },
@@ -614,12 +614,12 @@
      "type": "flags",
      "nameKey": "m.financial_3.name",
      "briefKey": "m.financial_3.brief",
-     "timeLimit": 91,
+     "timeLimit": 99,
      "flags": 5,
      "medals": {
-      "gold": 40.9,
-      "silver": 50.2,
-      "bronze": 91
+      "gold": 44.8,
+      "silver": 54.9,
+      "bronze": 99
      }
     },
     {
@@ -627,12 +627,12 @@
      "type": "score",
      "nameKey": "m.financial_4.name",
      "briefKey": "m.financial_4.brief",
-     "timeLimit": 60,
-     "targetScore": 4650,
+     "timeLimit": 73,
+     "targetScore": 5850,
      "medals": {
-      "bronze": 4650,
-      "silver": 7650,
-      "gold": 11300
+      "bronze": 5850,
+      "silver": 9600,
+      "gold": 14200
      }
     }
    ]
@@ -649,11 +649,11 @@
      "type": "sprint",
      "nameKey": "m.circuit_1.name",
      "briefKey": "m.circuit_1.brief",
-     "timeLimit": 50,
+     "timeLimit": 60,
      "medals": {
-      "gold": 22.5,
-      "silver": 27.6,
-      "bronze": 50
+      "gold": 29.8,
+      "silver": 36.6,
+      "bronze": 60
      },
      "rival": "hard"
     },
@@ -662,12 +662,12 @@
      "type": "flags",
      "nameKey": "m.circuit_2.name",
      "briefKey": "m.circuit_2.brief",
-     "timeLimit": 64,
+     "timeLimit": 75,
      "flags": 5,
      "medals": {
-      "gold": 27.8,
-      "silver": 34.1,
-      "bronze": 64
+      "gold": 33.3,
+      "silver": 40.8,
+      "bronze": 75
      }
     },
     {
@@ -675,12 +675,12 @@
      "type": "score",
      "nameKey": "m.circuit_3.name",
      "briefKey": "m.circuit_3.brief",
-     "timeLimit": 57,
-     "targetScore": 2700,
+     "timeLimit": 72,
+     "targetScore": 5150,
      "medals": {
-      "bronze": 2700,
-      "silver": 4450,
-      "gold": 6550
+      "bronze": 5150,
+      "silver": 8500,
+      "gold": 12550
      }
     }
    ]

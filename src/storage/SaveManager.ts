@@ -27,6 +27,8 @@ export interface Settings {
   leftHanded: boolean;
   ghost: boolean;
   shake: boolean;
+  /** show the contextual button prompt above the runner */
+  hints: boolean;
 }
 
 export interface Stats {
@@ -50,7 +52,7 @@ export interface SaveData {
 }
 
 export function defaultSettings(): Settings {
-  return { lang: 'ru', controls: 'classic', music: 0.6, sfx: 0.8, ambient: 0.5, muted: false, touch: 'auto', touchSize: 1, touchOpacity: 0.55, leftHanded: false, ghost: true, shake: true };
+  return { lang: 'ru', controls: 'classic', music: 0.6, sfx: 0.8, ambient: 0.5, muted: false, touch: 'auto', touchSize: 1, touchOpacity: 0.55, leftHanded: false, ghost: true, shake: true, hints: true };
 }
 
 export function defaultSave(): SaveData {

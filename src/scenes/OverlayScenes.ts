@@ -119,6 +119,7 @@ export class ResultsScene extends BaseScene {
 export class RecordsScene extends BaseScene {
   private page = 0;
   private body!: Phaser.GameObjects.BitmapText;
+  private rows: Phaser.GameObjects.BitmapText[] = [];
   private stats!: Phaser.GameObjects.BitmapText;
   constructor() { super('Records'); }
   create(): void {
@@ -153,13 +154,18 @@ export class RecordsScene extends BaseScene {
   }
   private render(): void {
     const l = App.locations[this.page]!;
-    const lines = [t(l.nameKey), ''];
-    for (const m of l.missions) {
+    this.body.setText(up(`${this.page + 1}/${App.locations.length}  ${t(l.nameKey)}`)).setTint(COLORS.gold);
+    this.rows.forEach((r) => r.destroy());
+    this.rows = [];
+    l.missions.forEach((m, i) => {
       const r = App.save.data.missions[m.id];
       const v = !r?.completed ? '-' : m.type === 'score' ? String(r.bestScore) : formatTime(r.bestTime ?? 0);
-      lines.push(`${t(m.nameKey).padEnd(24, ' ').slice(0, 24)} ${v.padStart(8, ' ')} ${t(`medal.${r?.medal ?? 'none'}`).slice(0, 3)}`);
-    }
-    this.body.setText(up(lines.join('\n')));
+      const y = 62 + i * 30;
+      this.rows.push(txt(this, 22, y, `${i + 1}. ${t(m.nameKey)}`, 'small'));
+      this.rows.push(txt(this, 32, y + 10, t(`type.${m.type}`), 'small', COLORS.dim));
+      this.rows.push(txt(this, 248, y + 4, v, 'small', COLORS.ink).setOrigin(1, 0));
+      this.rows.push(this.add.image(296, y + 3, 'icons', { none: 7, bronze: 4, silver: 5, gold: 6 }[r?.medal ?? 'none']).setOrigin(1, 0) as unknown as Phaser.GameObjects.BitmapText);
+    });
   }
   protected override tick(inp: RawInput): void {
     const p = inp.pressed;

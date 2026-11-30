@@ -8,3 +8,4 @@ coverage/
 __pycache__/
 references/private/
 urban-flow-deploy.tar.gz
+urban-flow-server.tar.gz

@@ -23,7 +23,12 @@ export class World {
   private marks: Uint32Array;
 
   constructor(level: Pick<LevelData, 'solids' | 'oneWays' | 'poles' | 'kills' | 'width' | 'height'>) {
-    this.solids = level.solids;
+    // invisible world boundaries so nobody can run off either end of the map
+    this.solids = [
+      ...level.solids,
+      { id: '__wall_l', x: -40, y: -400, w: 40, h: level.height + 800, kind: 'wall', style: 'none', ledges: false },
+      { id: '__wall_r', x: level.width, y: -400, w: 40, h: level.height + 800, kind: 'wall', style: 'none', ledges: false },
+    ];
     this.oneWays = level.oneWays;
     this.poles = level.poles;
     this.kills = level.kills;

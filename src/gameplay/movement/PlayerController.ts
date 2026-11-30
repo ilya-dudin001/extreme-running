@@ -271,7 +271,7 @@ export class PlayerController {
     }
     if (this.downBuf > 0) {
       this.downBuf = 0;
-      if (this.groundOneWay && !this.isRail()) {
+      if (this.groundOneWay) {
         this.dropThroughId = this.groundId;
         this.dropThroughT = 0.3;
         this.grounded = false;
@@ -398,7 +398,7 @@ export class PlayerController {
   private stepRoll(dt: number): void {
     const c = this.cfg;
     this.vx = this.facing * Math.max(90, this.speed - 40 * dt);
-    this.physics(dt, false);
+    this.physics(dt, true);
     if (!this.grounded) {
       this.standUp(true);
       this.enterAir();
@@ -561,6 +561,7 @@ export class PlayerController {
   private land(impact: number): void {
     const c = this.cfg;
     this.wallRunUsed = false;
+    this.wallJumps = 0;
     this.landImpact = impact;
     this.emit({ kind: 'land', impact });
     this.vy = 0;
@@ -603,15 +604,25 @@ export class PlayerController {
     return g ? g.y - this.y : 999;
   }
 
+  /** wall jumps since last touching the ground (anti-farming: max 3, only 2 score) */
+  private wallJumps = 0;
+
   private wallJump(wallId: string): void {
     const c = this.cfg;
+    if (this.wallJumps >= 3) {
+      // too many in a row: you just slide off
+      this.grabCooldown = 0.2;
+      this.setState('FALL');
+      return;
+    }
+    this.wallJumps++;
     this.facing = this.facing === 1 ? -1 : 1;
     this.vx = this.facing * c.wallJumpVx;
     this.vy = c.wallJumpVy;
     this.flipDone = false;
     this.grabCooldown = 0.15;
     this.setState('WALL_JUMP');
-    this.trick('wall_jump', 1, wallId);
+    if (this.wallJumps <= 2) this.trick('wall_jump', this.wallJumps === 1 ? 1 : 0.6, wallId);
     this.sfx('walljump');
   }
 

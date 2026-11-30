@@ -20,7 +20,7 @@ export class LevelRenderer {
 
   constructor(private scene: Phaser.Scene, private level: LevelData) {}
 
-  build(activeFlags: string[] | null, activeCheckpoints: string[] | null): void {
+  build(activeFlags: string[] | null, activeCheckpoints: string[] | null, finishZone?: string): void {
     const s = this.scene;
     const L = this.level;
     const t = L.timeOfDay;
@@ -69,6 +69,8 @@ export class LevelRenderer {
       const ws = s.add.tileSprite(k.x, k.y - 4, k.w, k.h + 4, `water_${t}`).setOrigin(0, 0).setDepth(DEPTH.props + 1).setAlpha(0.92);
       this.water.push(ws);
     }
+    const fz = finishZone ? L.zones.find((z) => z.id === finishZone) : undefined;
+    if (fz) s.add.image(fz.x - 8, fz.y + fz.h - 56, 'finish').setOrigin(0, 0).setDepth(DEPTH.backDecor + 1).setTint(PROP_TINT[t]);
     const flagIds = activeFlags ?? [];
     for (const f of L.flags) {
       if (!flagIds.includes(f.id)) continue;

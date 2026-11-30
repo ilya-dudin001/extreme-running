@@ -66,7 +66,14 @@ export class FlowSystem {
   }
 
   registerTrick(trick: TrickId, quality = 1, obstacleId?: string): TrickResult {
-    const { factor, repeated } = this.varietyFactor(trick, obstacleId);
+    let { factor, repeated } = this.varietyFactor(trick, obstacleId);
+    // spam guard: the same trick 4+ times in the recent window (or the same obstacle 3+ times) scores
+    // nothing and drains FLOW instead of filling it
+    const recent = this.history.slice(-this.cfg.historySize);
+    const sameTrick = recent.filter((h) => h.trick === trick).length;
+    const sameObstacle = obstacleId ? this.history.filter((h) => h.obstacleId === obstacleId && this.time - h.time < this.cfg.sameObstacleWindow).length : 0;
+    const spam = !FILLER_TRICKS.has(trick) && (sameTrick >= 4 || sameObstacle >= 2);
+    if (spam) { factor = 0; repeated = true; this.addEnergy(-0.1); }
     const base = TRICK_SCORES[trick];
     const points = Math.round((base * this.multiplier * factor * quality) / 5) * 5;
     this.history.push({ trick, obstacleId, time: this.time });

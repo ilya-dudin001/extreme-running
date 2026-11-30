@@ -65,6 +65,8 @@ export interface MissionDef {
   rival?: { spawn: string; route: BotRoute; difficulty: 'easy' | 'normal' | 'hard' };
   /** QA route proving the mission is completable (used by automated tests) */
   parRoute?: BotRoute;
+  /** AI seed that produced the QA run (deterministic replay) */
+  parSeed?: number;
   timeOfDay?: TimeOfDay;
   /** stars required to unlock */
   unlockStars?: number;

@@ -37,7 +37,6 @@ export class BotBrain {
   private pending: Option | null = null;
   private pendingT = 0;
   private sprinting = false;
-  private waited = 0;
   private rng: () => number;
   private readonly prof: DifficultyProfile;
   finished = false;
@@ -165,7 +164,7 @@ export class BotBrain {
       }
       return it;
     }
-    const airWall = (c.state === 'FALL' || c.state === 'AIRBORNE') && this.nearWall(c);
+    const airWall = (c.state === 'FALL' || c.state === 'AIRBORNE') && (this.nearWall(c) || (c.state === 'FALL' && c.stateTime < 0.09));
     const decisionState = c.grounded || c.state === 'WALL_SLIDE' || airWall;
     if (this.cooldown <= 0 && decisionState && !it.down && c.state !== 'ROLL' && c.state !== 'STUMBLE') {
       this.cooldown = this.prof.interval;
@@ -175,26 +174,28 @@ export class BotBrain {
         { action: 'jump', at: 0, sprint: this.sprinting },
         { action: 'jump', at: 0.08, sprint: this.sprinting },
         { action: 'jump', at: 0.17, sprint: this.sprinting },
+        { action: 'jump', at: 0.26, sprint: this.sprinting },
+        { action: 'jump', at: 0.35, sprint: this.sprinting },
       ];
       if (c.grounded) {
         opts.push({ action: 'down', at: 0, sprint: this.sprinting });
         opts.push({ action: 'context', at: 0, sprint: this.sprinting });
         opts.push({ action: 'down', at: 0.1, sprint: this.sprinting });
+        opts.push({ action: 'context', at: 0.15, sprint: this.sprinting });
       }
       let best = opts[0]!;
       let bestScore = -Infinity;
       for (const o of opts) {
-        // ties favour waiting a little (jump at the edge, vault in reach) — but never procrastinate for long
-        const patience = this.waited < 0.3 ? o.at * 20 : 0;
-        const s = this.evaluate(c, o) - (o.action === 'none' ? 0 : 1) + patience;
+        // ties favour acting a little later (jump at the edge, vault in reach); plans are committed
+        const s = this.evaluate(c, o) - (o.action === 'none' ? 0 : 1) + o.at * 20;
         if (s > bestScore) { bestScore = s; best = o; }
       }
-      if (best.action !== 'none' && best.at > 0) this.waited += this.prof.interval; else this.waited = 0;
-      if (best.action !== 'none' && best.at === 0) {
-        if (this.rng() < this.prof.slip) {
-          // a slip: late reaction
+      if (best.action !== 'none') {
+        const slip = this.rng() < this.prof.slip;
+        if (best.at > 0 || slip) {
+          // commit to the planned timing (a slip = reacting late)
           this.pending = best;
-          this.pendingT = 0.12 + this.rng() * 0.1;
+          this.pendingT = best.at + (slip ? 0.1 + this.rng() * 0.12 : 0) - SIM_DT * 0.5;
         } else {
           if (best.action === 'jump') it.jump = true;
           if (best.action === 'down') it.down = true;

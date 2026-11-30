@@ -64,7 +64,19 @@ for (let li = 0; li < LOCATIONS.length; li++) {
     for (const def of defs) {
       const spec = missions[defs.indexOf(def)]!;
       const t0 = Date.now();
-      const out = simulateMission(level, def, def.parRoute!);
+      // completability proof: any clean AI run (several seeds, main route then the safe line)
+      const variants: { route: typeof def.parRoute; seed: number }[] = [];
+      for (const seed of [7, 1, 2, 3]) variants.push({ route: def.parRoute!, seed });
+      if (spec.type !== 'flags') for (const seed of [7, 1]) variants.push({ route: { waypoints: b.route(b.routes.safe).waypoints }, seed });
+      let out = simulateMission(level, def, variants[0]!.route!, 'perfect', variants[0]!.seed);
+      let vi = 0;
+      while (!(out.success && out.respawns === 0) && vi < variants.length - 1) {
+        vi++;
+        if (variants[vi]!.route !== def.parRoute && spec.spawn !== 'start') break;
+        out = simulateMission(level, def, variants[vi]!.route!, 'perfect', variants[vi]!.seed);
+      }
+      if (vi > 0 && out.success) def.parRoute = variants[vi]!.route;
+      def.parSeed = variants[vi]!.seed;
       const ms = Date.now() - t0;
       const ok = out.success && out.respawns === 0;
       const par = Math.max(5, out.time);
@@ -84,10 +96,15 @@ for (let li = 0; li < LOCATIONS.length; li++) {
       console.log(`${sym} ${def.id.padEnd(16)} ${def.type.padEnd(9)} par ${par.toFixed(1)}s score ${out.score} wp ${out.reachedWaypoints}/${out.totalWaypoints} flags ${out.flags} mistakes ${out.mistakes} respawns ${out.respawns} (${ms}ms)${ok ? '' : ` END ${out.x.toFixed(0)},${out.y.toFixed(0)} ${out.state} ${JSON.stringify(out.tricks)}`}`);
       // rival sanity: the rival must finish too (fairness: it uses the player's controller)
       if (def.rival) {
-        const r = simulateMission(level, { ...def, spawn: def.rival.spawn }, def.rival.route, def.rival.difficulty, 3);
+        // the rival must be able to finish with its own (fallible) skills; prefer the authored line
+        const candidates = [def.rival.route, b.route(b.routes.main), b.route(b.routes.safe)];
+        let r = simulateMission(level, { ...def, spawn: def.rival.spawn }, candidates[0]!, def.rival.difficulty, 3);
+        for (let k = 1; k < candidates.length && !r.success; k++) {
+          r = simulateMission(level, { ...def, spawn: def.rival.spawn }, candidates[k]!, def.rival.difficulty, 3);
+          if (r.success) def.rival.route = candidates[k]!;
+        }
         console.log(`   rival(${def.rival.difficulty}) ${r.success ? 'finishes' : 'DOES NOT FINISH'} in ${r.time.toFixed(1)}s`);
         if (!r.success) failures++;
-        // the player must have time to beat the rival
         def.timeLimit = Math.max(def.timeLimit, Math.ceil(r.time + 10));
         def.medals.bronze = def.timeLimit;
         def.medals.silver = Math.min(def.medals.silver, Math.floor(r.time * 10) / 10);

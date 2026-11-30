@@ -15,8 +15,8 @@
      "briefKey": "m.rooftops_1.brief",
      "timeLimit": 27,
      "medals": {
-      "gold": 7.2,
-      "silver": 8.8,
+      "gold": 7.3,
+      "silver": 8.9,
       "bronze": 27
      }
     },
@@ -25,11 +25,11 @@
      "type": "challenge",
      "nameKey": "m.rooftops_2.name",
      "briefKey": "m.rooftops_2.brief",
-     "timeLimit": 48,
+     "timeLimit": 53,
      "medals": {
-      "gold": 14.7,
-      "silver": 18,
-      "bronze": 48
+      "gold": 16.5,
+      "silver": 20.2,
+      "bronze": 53
      }
     },
     {
@@ -37,11 +37,11 @@
      "type": "sprint",
      "nameKey": "m.rooftops_3.name",
      "briefKey": "m.rooftops_3.brief",
-     "timeLimit": 40,
+     "timeLimit": 46,
      "medals": {
-      "gold": 18.7,
-      "silver": 22.9,
-      "bronze": 40
+      "gold": 22.2,
+      "silver": 27.2,
+      "bronze": 46
      },
      "rival": "easy"
     },
@@ -50,12 +50,12 @@
      "type": "flags",
      "nameKey": "m.rooftops_4.name",
      "briefKey": "m.rooftops_4.brief",
-     "timeLimit": 60,
+     "timeLimit": 75,
      "flags": 5,
      "medals": {
-      "gold": 25.8,
-      "silver": 31.6,
-      "bronze": 60
+      "gold": 33.2,
+      "silver": 40.7,
+      "bronze": 75
      }
     },
     {
@@ -63,12 +63,624 @@
      "type": "score",
      "nameKey": "m.rooftops_5.name",
      "briefKey": "m.rooftops_5.brief",
-     "timeLimit": 49,
-     "targetScore": 4850,
+     "timeLimit": 56,
+     "targetScore": 4350,
      "medals": {
-      "bronze": 4850,
-      "silver": 7950,
-      "gold": 11750
+      "bronze": 4350,
+      "silver": 7150,
+      "gold": 10550
+     }
+    }
+   ]
+  },
+  {
+   "id": "park",
+   "nameKey": "loc.park",
+   "theme": "park",
+   "timeOfDay": "day",
+   "unlockStars": 3,
+   "missions": [
+    {
+     "id": "park_1",
+     "type": "challenge",
+     "nameKey": "m.park_1.name",
+     "briefKey": "m.park_1.brief",
+     "timeLimit": 48,
+     "medals": {
+      "gold": 16.9,
+      "silver": 20.7,
+      "bronze": 48
+     }
+    },
+    {
+     "id": "park_2",
+     "type": "sprint",
+     "nameKey": "m.park_2.name",
+     "briefKey": "m.park_2.brief",
+     "timeLimit": 37,
+     "medals": {
+      "gold": 16.9,
+      "silver": 17.4,
+      "bronze": 37
+     },
+     "rival": "normal"
+    },
+    {
+     "id": "park_3",
+     "type": "flags",
+     "nameKey": "m.park_3.name",
+     "briefKey": "m.park_3.brief",
+     "timeLimit": 44,
+     "flags": 5,
+     "medals": {
+      "gold": 18.2,
+      "silver": 22.3,
+      "bronze": 44
+     }
+    },
+    {
+     "id": "park_4",
+     "type": "score",
+     "nameKey": "m.park_4.name",
+     "briefKey": "m.park_4.brief",
+     "timeLimit": 45,
+     "targetScore": 3850,
+     "medals": {
+      "bronze": 3850,
+      "silver": 6300,
+      "gold": 9300
+     }
+    }
+   ]
+  },
+  {
+   "id": "downtown",
+   "nameKey": "loc.downtown",
+   "theme": "downtown",
+   "timeOfDay": "sunset",
+   "unlockStars": 6,
+   "missions": [
+    {
+     "id": "downtown_1",
+     "type": "challenge",
+     "nameKey": "m.downtown_1.name",
+     "briefKey": "m.downtown_1.brief",
+     "timeLimit": 57,
+     "medals": {
+      "gold": 20.8,
+      "silver": 25.5,
+      "bronze": 57
+     }
+    },
+    {
+     "id": "downtown_2",
+     "type": "sprint",
+     "nameKey": "m.downtown_2.name",
+     "briefKey": "m.downtown_2.brief",
+     "timeLimit": 44,
+     "medals": {
+      "gold": 20.6,
+      "silver": 20.6,
+      "bronze": 44
+     },
+     "rival": "normal"
+    },
+    {
+     "id": "downtown_3",
+     "type": "flags",
+     "nameKey": "m.downtown_3.name",
+     "briefKey": "m.downtown_3.brief",
+     "timeLimit": 56,
+     "flags": 5,
+     "medals": {
+      "gold": 24.1,
+      "silver": 29.6,
+      "bronze": 56
+     }
+    },
+    {
+     "id": "downtown_4",
+     "type": "score",
+     "nameKey": "m.downtown_4.name",
+     "briefKey": "m.downtown_4.brief",
+     "timeLimit": 54,
+     "targetScore": 1550,
+     "medals": {
+      "bronze": 1550,
+      "silver": 2500,
+      "gold": 3700
+     }
+    }
+   ]
+  },
+  {
+   "id": "warehouse",
+   "nameKey": "loc.warehouse",
+   "theme": "industrial",
+   "timeOfDay": "day",
+   "unlockStars": 10,
+   "missions": [
+    {
+     "id": "warehouse_1",
+     "type": "challenge",
+     "nameKey": "m.warehouse_1.name",
+     "briefKey": "m.warehouse_1.brief",
+     "timeLimit": 55,
+     "medals": {
+      "gold": 19.8,
+      "silver": 24.3,
+      "bronze": 55
+     }
+    },
+    {
+     "id": "warehouse_2",
+     "type": "sprint",
+     "nameKey": "m.warehouse_2.name",
+     "briefKey": "m.warehouse_2.brief",
+     "timeLimit": 42,
+     "medals": {
+      "gold": 19.8,
+      "silver": 20.7,
+      "bronze": 42
+     },
+     "rival": "normal"
+    },
+    {
+     "id": "warehouse_3",
+     "type": "flags",
+     "nameKey": "m.warehouse_3.name",
+     "briefKey": "m.warehouse_3.brief",
+     "timeLimit": 62,
+     "flags": 5,
+     "medals": {
+      "gold": 26.8,
+      "silver": 32.8,
+      "bronze": 62
+     }
+    },
+    {
+     "id": "warehouse_4",
+     "type": "score",
+     "nameKey": "m.warehouse_4.name",
+     "briefKey": "m.warehouse_4.brief",
+     "timeLimit": 51,
+     "targetScore": 1000,
+     "medals": {
+      "bronze": 1000,
+      "silver": 1650,
+      "gold": 2450
+     }
+    }
+   ]
+  },
+  {
+   "id": "railway",
+   "nameKey": "loc.railway",
+   "theme": "industrial",
+   "timeOfDay": "sunset",
+   "unlockStars": 14,
+   "missions": [
+    {
+     "id": "railway_1",
+     "type": "sprint",
+     "nameKey": "m.railway_1.name",
+     "briefKey": "m.railway_1.brief",
+     "timeLimit": 49,
+     "medals": {
+      "gold": 20.5,
+      "silver": 20.5,
+      "bronze": 49
+     },
+     "rival": "normal"
+    },
+    {
+     "id": "railway_2",
+     "type": "flags",
+     "nameKey": "m.railway_2.name",
+     "briefKey": "m.railway_2.brief",
+     "timeLimit": 63,
+     "flags": 5,
+     "medals": {
+      "gold": 27.2,
+      "silver": 33.3,
+      "bronze": 63
+     }
+    },
+    {
+     "id": "railway_3",
+     "type": "score",
+     "nameKey": "m.railway_3.name",
+     "briefKey": "m.railway_3.brief",
+     "timeLimit": 60,
+     "targetScore": 5350,
+     "medals": {
+      "bronze": 5350,
+      "silver": 8750,
+      "gold": 12950
+     }
+    }
+   ]
+  },
+  {
+   "id": "riverside",
+   "nameKey": "loc.riverside",
+   "theme": "park",
+   "timeOfDay": "sunset",
+   "unlockStars": 18,
+   "missions": [
+    {
+     "id": "riverside_1",
+     "type": "challenge",
+     "nameKey": "m.riverside_1.name",
+     "briefKey": "m.riverside_1.brief",
+     "timeLimit": 53,
+     "medals": {
+      "gold": 19.2,
+      "silver": 23.5,
+      "bronze": 53
+     }
+    },
+    {
+     "id": "riverside_2",
+     "type": "sprint",
+     "nameKey": "m.riverside_2.name",
+     "briefKey": "m.riverside_2.brief",
+     "timeLimit": 35,
+     "medals": {
+      "gold": 15.9,
+      "silver": 19.5,
+      "bronze": 35
+     },
+     "rival": "normal"
+    },
+    {
+     "id": "riverside_3",
+     "type": "flags",
+     "nameKey": "m.riverside_3.name",
+     "briefKey": "m.riverside_3.brief",
+     "timeLimit": 48,
+     "flags": 5,
+     "medals": {
+      "gold": 20,
+      "silver": 24.6,
+      "bronze": 48
+     }
+    },
+    {
+     "id": "riverside_4",
+     "type": "score",
+     "nameKey": "m.riverside_4.name",
+     "briefKey": "m.riverside_4.brief",
+     "timeLimit": 43,
+     "targetScore": 1800,
+     "medals": {
+      "bronze": 1800,
+      "silver": 3000,
+      "gold": 4400
+     }
+    }
+   ]
+  },
+  {
+   "id": "construction",
+   "nameKey": "loc.construction",
+   "theme": "city",
+   "timeOfDay": "day",
+   "unlockStars": 23,
+   "missions": [
+    {
+     "id": "construction_1",
+     "type": "challenge",
+     "nameKey": "m.construction_1.name",
+     "briefKey": "m.construction_1.brief",
+     "timeLimit": 54,
+     "medals": {
+      "gold": 19.4,
+      "silver": 23.8,
+      "bronze": 54
+     }
+    },
+    {
+     "id": "construction_2",
+     "type": "sprint",
+     "nameKey": "m.construction_2.name",
+     "briefKey": "m.construction_2.brief",
+     "timeLimit": 41,
+     "medals": {
+      "gold": 19.4,
+      "silver": 22.6,
+      "bronze": 41
+     },
+     "rival": "hard"
+    },
+    {
+     "id": "construction_3",
+     "type": "flags",
+     "nameKey": "m.construction_3.name",
+     "briefKey": "m.construction_3.brief",
+     "timeLimit": 56,
+     "flags": 5,
+     "medals": {
+      "gold": 24,
+      "silver": 29.5,
+      "bronze": 56
+     }
+    },
+    {
+     "id": "construction_4",
+     "type": "score",
+     "nameKey": "m.construction_4.name",
+     "briefKey": "m.construction_4.brief",
+     "timeLimit": 51,
+     "targetScore": 3050,
+     "medals": {
+      "bronze": 3050,
+      "silver": 5000,
+      "gold": 7350
+     }
+    }
+   ]
+  },
+  {
+   "id": "oldtown",
+   "nameKey": "loc.oldtown",
+   "theme": "oldtown",
+   "timeOfDay": "sunset",
+   "unlockStars": 28,
+   "missions": [
+    {
+     "id": "oldtown_1",
+     "type": "sprint",
+     "nameKey": "m.oldtown_1.name",
+     "briefKey": "m.oldtown_1.brief",
+     "timeLimit": 38,
+     "medals": {
+      "gold": 17.6,
+      "silver": 20.8,
+      "bronze": 38
+     },
+     "rival": "normal"
+    },
+    {
+     "id": "oldtown_2",
+     "type": "flags",
+     "nameKey": "m.oldtown_2.name",
+     "briefKey": "m.oldtown_2.brief",
+     "timeLimit": 61,
+     "flags": 5,
+     "medals": {
+      "gold": 26.5,
+      "silver": 32.4,
+      "bronze": 61
+     }
+    },
+    {
+     "id": "oldtown_3",
+     "type": "score",
+     "nameKey": "m.oldtown_3.name",
+     "briefKey": "m.oldtown_3.brief",
+     "timeLimit": 47,
+     "targetScore": 750,
+     "medals": {
+      "bronze": 750,
+      "silver": 1250,
+      "gold": 1800
+     }
+    }
+   ]
+  },
+  {
+   "id": "commercial",
+   "nameKey": "loc.commercial",
+   "theme": "downtown",
+   "timeOfDay": "day",
+   "unlockStars": 33,
+   "missions": [
+    {
+     "id": "commercial_1",
+     "type": "challenge",
+     "nameKey": "m.commercial_1.name",
+     "briefKey": "m.commercial_1.brief",
+     "timeLimit": 55,
+     "medals": {
+      "gold": 19.6,
+      "silver": 24.1,
+      "bronze": 55
+     }
+    },
+    {
+     "id": "commercial_2",
+     "type": "sprint",
+     "nameKey": "m.commercial_2.name",
+     "briefKey": "m.commercial_2.brief",
+     "timeLimit": 42,
+     "medals": {
+      "gold": 19.6,
+      "silver": 20.6,
+      "bronze": 42
+     },
+     "rival": "normal"
+    },
+    {
+     "id": "commercial_3",
+     "type": "flags",
+     "nameKey": "m.commercial_3.name",
+     "briefKey": "m.commercial_3.brief",
+     "timeLimit": 68,
+     "flags": 5,
+     "medals": {
+      "gold": 29.9,
+      "silver": 36.6,
+      "bronze": 68
+     }
+    },
+    {
+     "id": "commercial_4",
+     "type": "score",
+     "nameKey": "m.commercial_4.name",
+     "briefKey": "m.commercial_4.brief",
+     "timeLimit": 51,
+     "targetScore": 1750,
+     "medals": {
+      "bronze": 1750,
+      "silver": 2850,
+      "gold": 4200
+     }
+    }
+   ]
+  },
+  {
+   "id": "harbor",
+   "nameKey": "loc.harbor",
+   "theme": "harbor",
+   "timeOfDay": "day",
+   "unlockStars": 39,
+   "missions": [
+    {
+     "id": "harbor_1",
+     "type": "sprint",
+     "nameKey": "m.harbor_1.name",
+     "briefKey": "m.harbor_1.brief",
+     "timeLimit": 40,
+     "medals": {
+      "gold": 18.5,
+      "silver": 22.7,
+      "bronze": 40
+     },
+     "rival": "hard"
+    },
+    {
+     "id": "harbor_2",
+     "type": "flags",
+     "nameKey": "m.harbor_2.name",
+     "briefKey": "m.harbor_2.brief",
+     "timeLimit": 60,
+     "flags": 5,
+     "medals": {
+      "gold": 25.8,
+      "silver": 31.7,
+      "bronze": 60
+     }
+    },
+    {
+     "id": "harbor_3",
+     "type": "score",
+     "nameKey": "m.harbor_3.name",
+     "briefKey": "m.harbor_3.brief",
+     "timeLimit": 49,
+     "targetScore": 2350,
+     "medals": {
+      "bronze": 2350,
+      "silver": 3850,
+      "gold": 5700
+     }
+    }
+   ]
+  },
+  {
+   "id": "financial",
+   "nameKey": "loc.financial",
+   "theme": "downtown",
+   "timeOfDay": "night",
+   "unlockStars": 45,
+   "missions": [
+    {
+     "id": "financial_1",
+     "type": "challenge",
+     "nameKey": "m.financial_1.name",
+     "briefKey": "m.financial_1.brief",
+     "timeLimit": 66,
+     "medals": {
+      "gold": 24.1,
+      "silver": 29.6,
+      "bronze": 66
+     }
+    },
+    {
+     "id": "financial_2",
+     "type": "sprint",
+     "nameKey": "m.financial_2.name",
+     "briefKey": "m.financial_2.brief",
+     "timeLimit": 50,
+     "medals": {
+      "gold": 23.9,
+      "silver": 23.9,
+      "bronze": 50
+     },
+     "rival": "hard"
+    },
+    {
+     "id": "financial_3",
+     "type": "flags",
+     "nameKey": "m.financial_3.name",
+     "briefKey": "m.financial_3.brief",
+     "timeLimit": 91,
+     "flags": 5,
+     "medals": {
+      "gold": 40.9,
+      "silver": 50.2,
+      "bronze": 91
+     }
+    },
+    {
+     "id": "financial_4",
+     "type": "score",
+     "nameKey": "m.financial_4.name",
+     "briefKey": "m.financial_4.brief",
+     "timeLimit": 60,
+     "targetScore": 4650,
+     "medals": {
+      "bronze": 4650,
+      "silver": 7650,
+      "gold": 11300
+     }
+    }
+   ]
+  },
+  {
+   "id": "circuit",
+   "nameKey": "loc.circuit",
+   "theme": "city",
+   "timeOfDay": "night",
+   "unlockStars": 52,
+   "missions": [
+    {
+     "id": "circuit_1",
+     "type": "sprint",
+     "nameKey": "m.circuit_1.name",
+     "briefKey": "m.circuit_1.brief",
+     "timeLimit": 50,
+     "medals": {
+      "gold": 22.5,
+      "silver": 27.6,
+      "bronze": 50
+     },
+     "rival": "hard"
+    },
+    {
+     "id": "circuit_2",
+     "type": "flags",
+     "nameKey": "m.circuit_2.name",
+     "briefKey": "m.circuit_2.brief",
+     "timeLimit": 64,
+     "flags": 5,
+     "medals": {
+      "gold": 27.8,
+      "silver": 34.1,
+      "bronze": 64
+     }
+    },
+    {
+     "id": "circuit_3",
+     "type": "score",
+     "nameKey": "m.circuit_3.name",
+     "briefKey": "m.circuit_3.brief",
+     "timeLimit": 57,
+     "targetScore": 2700,
+     "medals": {
+      "bronze": 2700,
+      "silver": 4450,
+      "gold": 6550
      }
     }
    ]

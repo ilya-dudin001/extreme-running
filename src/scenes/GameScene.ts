@@ -52,6 +52,8 @@ export class GameScene extends Phaser.Scene {
   stepOnce = false;
   debug: DebugOverlay | null = null;
   private data0!: GameData;
+  /** attract/demo mode: the AI drives the player along the mission's par route */
+  private autopilot: BotBrain | null = null;
   lastEvents: string[] = [];
 
   constructor() { super('Game'); }
@@ -79,7 +81,7 @@ export class GameScene extends Phaser.Scene {
     this.def = def;
     this.world = new World(level);
     this.levelRenderer = new LevelRenderer(this, level);
-    this.levelRenderer.build(def.flags ?? [], def.checkpoints ?? []);
+    this.levelRenderer.build(def.flags ?? [], def.checkpoints ?? [], def.finish);
     this.fx = new Fx(this);
 
     const sp = level.spawns.find((s) => s.id === def.spawn)!;
@@ -121,6 +123,7 @@ export class GameScene extends Phaser.Scene {
     this.camRig.snap(this.camTarget());
     this.lastX = this.ctrl.x;
 
+    this.autopilot = new URLSearchParams(location.search).has('demo') && def.parRoute ? new BotBrain(def.parRoute, 'perfect', def.parSeed ?? 7) : null;
     this.countdown = def.type === 'sprint' ? 3.2 : 0.9;
     this.scene.launch('Hud', { game: this });
     layout.setInGame(true);
@@ -220,7 +223,7 @@ export class GameScene extends Phaser.Scene {
 
   private simStep(inp: RawInput): void {
     const c = this.ctrl;
-    const intent = this.running ? this.mapper.map(inp, c) : emptyIntent();
+    const intent = !this.running ? emptyIntent() : this.autopilot ? this.autopilot.decide(c) : this.mapper.map(inp, c);
     c.step(SIM_DT, intent);
     this.handleSimEvents(c.drainEvents());
     if (this.rival && this.running) {

@@ -23,7 +23,7 @@ html, body {
 #game canvas { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
 
 /* touch controls */
-#touch { display: none; position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 5; }
+#touch { display: none; position: absolute; inset: 0; pointer-events: none; z-index: 5; }
 body.touch-on #touch { display: block; }
 .pad { position: absolute; bottom: calc(10px + var(--safe-b)); display: flex; gap: calc(8px * var(--touch-scale)); pointer-events: none; align-items: flex-end; }
 .pad-move { left: calc(12px + var(--safe-l)); }
@@ -56,3 +56,4 @@ body.portrait #rotate-hint {
   font: 11px monospace; letter-spacing: 1px; color: rgba(242, 241, 233, 0.5); pointer-events: none;
 }
 body.portrait.touch-on #rotate-hint { bottom: calc(44vh); }
+body.portrait.touch-on.in-game .tbtn-pause { top: auto; bottom: calc(42vh - 54px); right: auto; left: calc(50% - 20px); }

@@ -251,7 +251,7 @@ export class PlayerController {
     }
 
     // direction & turning
-    let dir = intent.dir;
+    const dir = intent.dir;
     if (this.turnBuf > 0) {
       this.turnBuf = 0;
       if (this.speed > 60) { this.setState('TURN'); return; }

@@ -583,13 +583,16 @@ def flag_frames() -> Image.Image:
 
 
 def checkpoint_frames() -> Image.Image:
+    """Checkpoint: a short post with a chevron sign (grey = not reached, orange = reached)."""
     sheet = Image.new('RGBA', (12 * 2, 32), (0, 0, 0, 0))
-    for f, col in enumerate(('#90979A', '#F6C843')):
+    for f, (col, chev) in enumerate((('#606A73', '#B9B8B3'), ('#E74C2C', '#F6C843'))):
         img = Image.new('RGBA', (12, 32), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
-        rect(d, 5, 4, 2, 28, H('#343B43'))
-        d.ellipse([2, 0, 9, 7], fill=H(col))
-        d.ellipse([4, 2, 7, 5], fill=H('#F2F1E9'))
+        rect(d, 5, 10, 2, 22, H('#343B43'))
+        rect(d, 1, 1, 10, 10, H(col))
+        for k in range(2):
+            d.line([(3 + k * 3, 3), (5 + k * 3, 6), (3 + k * 3, 9)], fill=H(chev))
+        rect(d, 3, 30, 6, 2, H('#343B43'))
         sheet.alpha_composite(outline(img, OUT_DARK), (f * 12, 0))
     return sheet
 

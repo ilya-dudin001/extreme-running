@@ -1,0 +1,8 @@
+services:
+  urban-flow:
+    build: .
+    image: urban-flow:latest
+    container_name: urban-flow
+    ports:
+      - "8080:80"
+    restart: unless-stopped

@@ -21,6 +21,7 @@ export abstract class BaseScene extends Phaser.Scene {
     this.add.rectangle(0, 0, W, Hh, COLORS.dark, dim).setOrigin(0, 0);
     this.leaving = false;
     this.cameras.main.fadeIn(180, 32, 32, 36);
+    (window as unknown as { __URBAN_FLOW__?: unknown }).__URBAN_FLOW__ = { scene: this.scene.key };
   }
 
   protected title(key: string): Phaser.GameObjects.BitmapText {

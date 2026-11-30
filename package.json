@@ -1,0 +1,33 @@
+{
+  "name": "urban-flow",
+  "version": "0.1.0",
+  "private": true,
+  "description": "URBAN FLOW — a retro 2D parkour arcade game for the browser",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "npm run validate:levels && tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test --trace off",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "assets": "python3 tools/asset-generation/generate_all.py",
+    "levels": "vite-node tools/level-builder/build.ts",
+    "validate:levels": "vite-node tools/level-validation/validate-levels.ts"
+  },
+  "dependencies": {
+    "phaser": "3.90.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.15.21",
+    "eslint": "9.39.1",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.46.2",
+    "vite": "6.4.1",
+    "vitest": "3.2.4"
+  }
+}

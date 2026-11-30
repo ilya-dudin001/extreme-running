@@ -1,0 +1,77 @@
+{
+ "version": 1,
+ "locations": [
+  {
+   "id": "rooftops",
+   "nameKey": "loc.rooftops",
+   "theme": "city",
+   "timeOfDay": "day",
+   "unlockStars": 0,
+   "missions": [
+    {
+     "id": "rooftops_1",
+     "type": "challenge",
+     "nameKey": "m.rooftops_1.name",
+     "briefKey": "m.rooftops_1.brief",
+     "timeLimit": 27,
+     "medals": {
+      "gold": 7.2,
+      "silver": 8.8,
+      "bronze": 27
+     }
+    },
+    {
+     "id": "rooftops_2",
+     "type": "challenge",
+     "nameKey": "m.rooftops_2.name",
+     "briefKey": "m.rooftops_2.brief",
+     "timeLimit": 48,
+     "medals": {
+      "gold": 14.7,
+      "silver": 18,
+      "bronze": 48
+     }
+    },
+    {
+     "id": "rooftops_3",
+     "type": "sprint",
+     "nameKey": "m.rooftops_3.name",
+     "briefKey": "m.rooftops_3.brief",
+     "timeLimit": 40,
+     "medals": {
+      "gold": 18.7,
+      "silver": 22.9,
+      "bronze": 40
+     },
+     "rival": "easy"
+    },
+    {
+     "id": "rooftops_4",
+     "type": "flags",
+     "nameKey": "m.rooftops_4.name",
+     "briefKey": "m.rooftops_4.brief",
+     "timeLimit": 60,
+     "flags": 5,
+     "medals": {
+      "gold": 25.8,
+      "silver": 31.6,
+      "bronze": 60
+     }
+    },
+    {
+     "id": "rooftops_5",
+     "type": "score",
+     "nameKey": "m.rooftops_5.name",
+     "briefKey": "m.rooftops_5.brief",
+     "timeLimit": 49,
+     "targetScore": 4850,
+     "medals": {
+      "bronze": 4850,
+      "silver": 7950,
+      "gold": 11750
+     }
+    }
+   ]
+  }
+ ]
+}

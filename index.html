@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#202024" />
+    <meta name="description" content="URBAN FLOW — retro 2D parkour arcade game" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Urban Flow" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="icons/favicon.png" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <title>URBAN FLOW</title>
+  </head>
+  <body>
+    <div id="shell">
+      <div id="game"></div>
+      <div id="touch" aria-hidden="true">
+        <div class="pad pad-move">
+          <button class="tbtn" data-key="left" aria-label="left"><span class="g g-left"></span></button>
+          <button class="tbtn" data-key="right" aria-label="right"><span class="g g-right"></span></button>
+        </div>
+        <div class="pad pad-act">
+          <button class="tbtn" data-key="down" aria-label="down"><span class="g g-down"></span></button>
+          <button class="tbtn" data-key="action" aria-label="action"><span class="g g-action"></span></button>
+          <button class="tbtn tbtn-up" data-key="up" aria-label="up"><span class="g g-up"></span></button>
+        </div>
+        <button class="tbtn tbtn-pause" data-key="pause" aria-label="pause"><span class="g g-pause"></span></button>
+      </div>
+      <div id="rotate-hint"></div>
+    </div>
+    <noscript>URBAN FLOW requires JavaScript.</noscript>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

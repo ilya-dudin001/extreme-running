@@ -1,4 +1,4 @@
-﻿"""Build and run scenarios with compact syntax.
+"""Build and run scenarios with compact syntax.
 
 usage:
   python scen.py NAME OUT_DIR --mission w1 --dur 6 --keys "up@8.0:0.1, right@9.2"

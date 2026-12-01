@@ -1,113 +1,152 @@
 # How the original's movement works: findings from screen capture
 
 Playman Extreme Running (J2ME, 2007), Nokia 6233 build, 240×320, run in FreeJ2ME-Plus 1.53.
-Everything here comes from watching the screen: no decompilation and no extracted assets.
-The numbers are in `measurements.json`, the controls in `CONTROLS.md`, and the capture
-tools in `tools/reference-capture/` (see its README). Frames and contact sheets are only in
-the private pack (`references/private/`, not committed).
+Everything here comes from the rendered frames: no decompilation and no extracted assets.
+* Numbers: `measurements.json`.
+* Controls: `CONTROLS.md`.
+* Tools and how to rerun: `tools/reference-capture/README.md`.
+* Frames and contact sheets: only in the private pack (`references/private/`, not committed).
 
-## Coverage: what was measured and what was not
-
-The session ended early: the emulator was closed during the second batch. What exists:
+## Coverage
 
 | Topic | Status | Repeats |
 |---|---|---|
-| Run start, top speed, camera | measured | 3 (+1 at 30 Hz) |
-| Gravity / fall | measured | 3 falls + 1 arc |
-| Hard landing vs DOWN (soft landing), press window | measured | 18 clips (3 plain + 15-step sweep) |
-| Auto-turn at a wall (no key) | measured | 3 |
-| Auto ladder grab and climb, hang at the top, UP while hanging | measured | 4 (30 Hz) |
-| Wall jump (BACKWARD from a hang) | measured, **1 rep only** | 1 |
-| Auto hop at roof edge | observed | 3 |
-| Help/Moves text, key layout | complete | – |
-| Running jump (UP), roll, tiger vault, front/back flips, multi-flip, turn on open ground, fast BACK turn at a wall, UP wall climb, wall flip | **not recorded** (scenarios ready in `plans/w1.json`, and `w2_wall_back` / `w2_wall_up` in `plans/w2.json`) | 0 |
-| Low/high obstacles, monkey/spider/dash vault, ledges, poles, rails | **not reachable**: the two warm-up missions have none. Next candidates: Mill Brook "Sprint" and "Flag Hunt" | 0 |
-| FLOW growth/decay | not observed (HUD stayed at `FLOW x1`) | 0 |
-| Reproducibility (same scenario twice) | holds: speed ±0.3 px/s, touchdown ±1 tick, wall contact ±2 ticks over 3 reps | – |
+| Run start, top speed, camera | measured | 3 (+1) |
+| Gravity / drop / soft-landing window | measured | 3 + 15-step sweep |
+| Running jump (UP), UP held | measured | 3 + 3 |
+| Roll (DOWN), landing roll after a jump | measured | 3 + 3 |
+| Tiger vault (FORWARD), tiger + FORWARD/UP on flat | measured | 3 each |
+| Front flip timing window | measured | 15-step sweep ×1 + 3 |
+| Back flip, double front flip on flat ground | measured (both fail) | 3 each |
+| Turn on open ground (BACK) | measured | 3 |
+| Auto-turn at a wall, fast turn (BACK before the wall) | measured | 3 + 11-distance sweep |
+| Wall jump (UP, then BACK at the wall) | measured, **window from 1 rep per timing** | 3 + 4 |
+| Wall flip (UP, then FORWARD at the wall) | measured | 3 |
+| Wall climb / climb-over / ledge grab vs distance | measured | 8 distances ×1 + 3 |
+| Ledge hang → UP climb, DOWN drop | measured | 3 each |
+| Ledge hang → BACK push-off | measured, **1 rep** (2 jumps fell short of the wall) | 1 |
+| Ladder auto-climb (Warm-up 1) | measured | 4 |
+| Low obstacles: monkey, dash, monkey-to-flip, spider; poles; rails/stairs | **not available** in Warm-up 1/2 (Sprint / Flag Hunt are next) | 0 |
+| FLOW multiplier above x1 | **not reached** (one trick per clip) | 0 |
+| Run-cycle frame count | not isolated automatically (see sheet 02) | – |
+
+How it was captured: the last pass ran FreeJ2ME-Plus **headless** (its libretro pipe), so the PC
+stayed free. The runner bounced forever between the two walls of the Warm-up 2 rooftop
+corridor. Each crossing fired one trick when its condition was met ("full speed on flat
+floor" or "N px before the wall"), with no level restarts. Clips are deterministic: the same
+trick repeated gives the same numbers within ±1 tick / ±2 px.
 
 ## Key conclusions for the remake
 
-1. **Four direction keys, all contextual. No separate trick or jump button.** UP = jump,
-   ladder climb, ledge climb, monkey/spider. DOWN = roll on the ground, soft landing in the
-   air, pole slide, dash vault at an edge. FORWARD = tiger vault on the ground, front flip
-   in the air, wall flip before a wall, pole jump. BACKWARD = back flip in the air, wall
-   jump, pole spin, fast turn at a wall. Forward/backward are relative to the facing.
-2. **Running is fully automatic at one speed.** ~90 px/s, which is 1.64 body heights per
-   second. Top speed in ~0.6 s from standstill. No sprint, no brake, no walk. Speed
-   changes only through moves: tiger vault and dash vault "speed up your progress",
-   stumbles slow you down.
-3. **Very floaty gravity.** ~200 px/s² ≈ 3.6 body heights/s². A 107 px fall takes ~0.95 s,
-   and touchdown speed is only ~205 px/s. Jumps in this game are slow and readable.
-4. **The environment does a lot by itself.**
-   * At a roof edge the runner hops off on his own (+13 px).
-   * At a wall he stops (~0.4 s) and turns around on his own. BACKWARD just before the wall
-     is the fast, scoring version.
-   * A ladder is grabbed and climbed automatically (~61 px/s), ending in a hang at the top.
-   * The player's job is to add *better* versions of moves (soft landing, fast turn,
-     vaults, flips) on top of a runner that never gets stuck.
-5. **Soft landing window is generous on the early side, strict on the late side.** DOWN
-   anywhere from ≥0.5 s before touchdown (the whole fall, probably) until ~45 ms (≈1.5
-   ticks) before touchdown gives the soft landing. Within the last tick, or after
-   touchdown, it is a stumble. Missing it costs ~0.5 s of progress (46–50 px instead of
-   ~90–100 px in the 1.5 s after touchdown). Earlier presses even ended up slightly
-   further ahead.
-6. **Hard landing** = hands on the ground, sprite height 55 → 31 px for ~0.5 s, then a slow
-   crawl back to speed. It happened from a 95 px drop (≈1.7 body heights). The safe-drop
-   threshold was not measured.
-7. **Wall jump from a hang**: leaves 0.13 s after BACKWARD with vx ≈ 82 px/s (≈ run speed)
-   and vy ≈ −100 px/s. Rises only 38 px (apex after ~0.57 s). It is a push-off, not a big leap.
-8. **Camera**: horizontal look-ahead with the runner 61 px behind screen centre (x=59 of 240
-   facing right, mirrored facing left). It slides across in ~1.5–2 s after a turn.
-   Vertical follow is eased with an apparent dead zone of ~30 px. Feet sit at ~62% of
-   screen height on flat ground.
-9. **Tutorial hints don't pause the game**, and missing an arrow is fine ("keep your speed").
+1. **Four direction keys, all contextual, no trick button.**
+   * UP = jump; at a wall = climb; hanging = climb up.
+   * DOWN = roll; in the air = soft landing; hanging = drop.
+   * FORWARD = tiger vault on the ground; in the air = front flip; at a wall in the air = wall flip.
+   * BACKWARD = turn on the ground; just before a wall = fast turn; in the air = back flip;
+     at a wall in the air or hanging = wall jump.
+   * Forward/backward are relative to the facing.
+2. **Automatic, constant running**: 90 px/s (1.64 body heights/s), full speed in ~0.6 s. No
+   sprint, no brake. Only the tiger vault speeds you up (+22% over its first second). Roll
+   and stumbles slow you down.
+3. **A low, floaty jump.** The feet rise only 33 px (0.6 body height). Take-off is 0.18 s after
+   the key, the apex comes ~0.3 s after take-off, and the landing ~0.6 s after the apex.
+   Airtime ≈ 1.0 s, distance ≈ 80 px. Holding UP changes nothing. Gravity ≈ 200 px/s² (3.6 BH/s²).
+   There is no air steering.
+4. **The world does a lot by itself.**
+   * Hop off roof edges.
+   * Stop and turn at walls (1.5 s until running back).
+   * Climb a wall and get over it when you meet it high.
+   * Grab a ledge when you meet it low, then hang and wait for a key.
+   * Climb ladders.
+   * The player adds *better* versions of these: fast turn, soft landing, flips, vaults.
+5. **Flips must be started early.** FORWARD within ~0.13–0.27 s after UP (the first ~0.1 s
+   of the rise) gives a clean flip and +100 points. From ~0.33 s on, the flip doesn't finish:
+   bad landing, half speed for a second, 0 points, FLOW bar reset. A back flip at 0.45 s and
+   a double front flip on flat ground fail every time, as the Moves page warns.
+6. **Soft landing**: DOWN any time in the air up to touchdown itself (last success 15 ms
+   before, fail 20 ms after). It keeps full speed. A miss means hands on the ground for
+   ~0.5 s and ~1 s of progress lost. A normal jump also accepts DOWN before landing
+   (landing roll, gives points).
+7. **Walls**:
+   * **Fast turn**: BACKWARD when the wall is ~0.3–0.7 s ahead. He kicks off the wall
+     (16 px hop, 26 px back) and runs back at full speed 0.57 s after the key, +50 points.
+     The automatic turn takes ~1.5 s.
+   * **Wall jump**: UP ~70 px before the wall, BACKWARD as he reaches it. He rises ~62 px,
+     flies back ~72 px, lands ~2.05 s after the UP, +50 points. A badly timed BACKWARD
+     (0.55 s) slams him head-first into the wall.
+   * **Wall flip**: same but FORWARD. Rises ~71 px, lands ~1.8 s after the UP, +250 points.
+   * **Ledge**: meeting a ~70 px wall low makes him hang with his feet 21 px above the floor,
+     indefinitely. UP climbs up in ~1.0 s, DOWN drops in 0.4 s, BACKWARD pushes off.
+8. **FLOW** is the word "FLOW" drawn as a bar: its letters fill with yellow as scoring tricks
+   chain, and it empties on a stumble or bad landing. The multiplier (x1) did not change in
+   single-trick clips.
+9. **Camera**: the runner sits 61 px behind the screen centre (x=59 of 240, mirrored when
+   facing left). The camera slides across in ~1.5–2 s after a turn. Vertical follow is eased,
+   with a ~30 px dead zone.
 
 ## Original vs remake (`src/config/movement.ts`, `src/input/IntentMapper.ts`)
 
-Scale: original runner 55 px tall, remake runner 37 px, so factor **0.673** (original × 0.673 =
-remake px). "BH" = body heights per second (original /55, remake /37).
+Scale: original runner 55 px, remake runner 37 px, so factor **0.673**.
+BH = body heights (original /55, remake /37).
 
-| Parameter | Original (orig px) | Original → remake px | Remake now | Comment |
+| Parameter | Original | Original → remake px | Remake now | Comment |
 |---|---|---|---|---|
-| Run speed | 90 px/s (1.64 BH/s) | **61** | runSpeed 108 (2.9 BH/s) | remake is ~1.8× faster relative to the body |
-| Sprint | none | – | sprintSpeed 165 (hold forward) | original has no sprint; forward is a tiger vault |
-| Accel 0→max | ~0.6 s (~150 px/s²) | ~100 px/s² | groundAccel 420 | similar time to top speed (remake 108/420 ≈ 0.26 s), so the original eases in slower |
-| Stop/brake | impossible | – | groundDecel/skidDecel | original never stops |
-| Gravity | 200 px/s² (3.6 BH/s²) | **135** | 780 (21 BH/s²) | biggest difference: original is ~6× floatier per body height |
-| Fall speed at 107 px drop | 205 px/s | 138 | maxFallSpeed 820 | original never got close to a cap |
-| Hard-landing trigger | stumbles from a 95 px drop at ~205 px/s | 64 px drop / 138 px/s | hardLandingSpeed 390 | the remake would treat that drop as safe |
-| Soft-landing (DOWN) window | ≥0.51 s … 0.045 s before touchdown | – | rollBuffer 0.28 | original accepts much earlier presses; late cutoff ~1–2 ticks |
-| Stumble | ~0.5 s down, ~1 s lost in total | – | stumbleDuration 0.7 + recovery 0.35 | close |
-| Wall with no key | stop 0.4 s → auto-turn | – | (remake behaviour not checked here) | add auto-turn; BACKWARD before the wall = fast turn + points |
-| Turn | ~1.0 s from contact to full reverse speed | – | turnDuration 0.3 | original is slower unless the fast-turn key is used |
-| Roof edge | automatic small hop (13 px) | 9 px | – | not in remake |
-| Ladder | auto-grab + auto-climb 61 px/s | 41 px/s | (no ladder state) | |
-| Wall jump | vx 82, vy −100 | vx 55, vy −67 | wallJumpVx 150, wallJumpVy −280 | original push-off is far weaker |
-| Camera look-ahead | runner 61 px behind centre | 41 px | – | compare with the remake camera |
-| Flip key | FORWARD/BACKWARD in the air (after UP) | – | separate TRICK button; ←/→ never flip | design choice: the original has no extra button, and the same keys mean vault/flip/wall-flip by context |
-| Roll | DOWN while running | – | DOWN | same |
-| Jump | UP | – | UP | same; height and airtime not measured |
+| Run speed | 90 px/s (1.64 BH/s) | **61** | runSpeed 108 (2.9 BH/s) | remake ~1.8× faster relative to body |
+| Sprint | none | – | sprintSpeed 165 (hold fwd) | original: forward = tiger vault |
+| 0→max | ~0.6 s | – | 108/420 ≈ 0.26 s | original eases in slower |
+| Gravity | 200 px/s² (3.6 BH/s²) | **135** | 780 (21 BH/s²) | ~6× floatier per body height |
+| Jump height (feet) | 33 px (0.6 BH) | **22** | v²/2g = 285²/1560 ≈ 52 px (1.4 BH) | original jump is low and long |
+| Jump airtime | ~1.0 s | – | 2·285/780 ≈ 0.73 s | |
+| Jump distance | ~80 px (1.45 BH) | **54** | ≈ 79 px at runSpeed (2.1 BH) | |
+| Rise vs fall | fast rise (~0.3 s), slow fall (~0.6 s) | – | fallGravityScale 1.05 (symmetric) | original feels like a quick hop then a float |
+| Air control | none | – | airControl 0.3 | |
+| Soft-landing window | whole fall … touchdown | – | rollBuffer 0.28 | original has no early limit |
+| Hard landing from | 95 px drop / ~205 px/s | 64 px / 138 px/s | hardLandingSpeed 390 | remake would treat it as safe |
+| Stumble cost | ~0.5 s on hands, ~1 s progress lost | – | stumble 0.7 + recovery 0.35 | close |
+| Roll | 0.47 s, sprite 28 px, ~72% speed | – | rollDuration 0.6 | |
+| Tiger vault | dive 0.52 s air, 32 px high, +22% progress | ~35 px air | (forward = context / sprint) | missing as a free move |
+| Front flip window | FWD 0.13–0.27 s after UP | – | trick button in air, any time | original punishes late flips |
+| Flip duration | ~0.5 s | – | flipDuration 0.5 | same |
+| Turn on ground | ~1.0 s to full reverse | – | turnDuration 0.3 | original slower |
+| Auto-turn at wall | ~1.5 s | – | – | add it, and BACK-before-wall = fast turn (0.57 s, +50) |
+| Wall jump | up ~62 px, back ~72 px, ~2 s | 42 / 48 px | wallJumpVx 150, Vy −280 | original is a slow, floaty push-off |
+| Wall flip | up ~71 px, +250 pts | 48 px | – | |
+| Ledge hang | auto-grab, waits; UP climb 1.0 s, DOWN drop 0.4 s | – | ledgeClimbDuration 0.8 | similar |
+| Roof edge | automatic 13 px hop | 9 px | – | |
+| Ladder | auto-grab + auto-climb 61 px/s | 41 px/s | – | |
+| Camera look-ahead | 61 px behind centre | 41 px | – | |
 
 ### Mapper notes (`ClassicMapper`)
-* The original's FORWARD on the ground is a **tiger vault** (a dive that "jumps much further"),
-  not a sprint or a context action. In the remake, holding forward = sprint and a forward tap
-  = context. If faithfulness matters: forward tap = tiger vault, and no sprint.
-* The original's BACKWARD on the ground near a wall = fast turn. In the air = back flip,
-  near a wall = wall jump, on a pole = pole spin. The remake already does turn/back-flip on
-  back; the wall jump on BACKWARD fits the original.
-* Flips in the original come from the direction keys in the air. The remake's separate trick
-  button avoids accidental flips, which is a deliberate deviation worth keeping in mind.
+* FORWARD on the ground is the **tiger vault**, not sprint/context. A faithful mapping is:
+  forward tap = tiger vault, no sprint.
+* Flips come from the direction keys in the air, with a strict early window. The remake's
+  separate trick button is a deliberate deviation. If kept, consider the early window and a
+  bad-landing penalty for late flips.
+* BACKWARD is overloaded in the original: turn on the ground, fast turn near a wall, back flip
+  in the air, wall jump at a wall or when hanging. The remake already maps turn/back flip to
+  back.
+* The remake lets ↑ do "jump/vault/wall run/climb". In the original ↑ is jump or climb; vaults
+  are FORWARD.
 
-## Contact sheets in the private pack (`references/private/sheets/`)
+## Contact sheets (private pack, `references/private/sheets/`)
 
-01 run start · 02 run cycle · 03 edge hop → fall → hard landing + stumble · 04 same fall with DOWN
-(soft landing) · 05 auto-turn at a wall · 06 auto ladder climb to the hang · 07 UP while hanging
-(reach) · 08 BACKWARD from the hang (wall jump) → hard landing.
-Each tile is ×2 nearest-neighbour, cropped around the runner, with frame #, run time and the
-pressed key (red frame) stamped on it.
+Each sheet has 12–24 consecutive game frames, ×2 nearest-neighbour, cropped on the runner,
+with frame #, time from the trigger, and a red frame + "PRESS …" on the frame where a key
+went in.
 
-## Reproducing / continuing
+01 run start · 02 run cycle · 03 edge hop → drop → hard landing · 04 same drop with DOWN ·
+05 auto-turn at wall · 06 ladder auto-climb · 07 ladder hang UP · 08 hang BACK wall jump ·
+09 running jump · 10 roll · 11 tiger vault · 12 front flip (good) · 13 front flip (late, bad
+landing) · 14 back flip (fails) · 15 double front flip · 16 turn on ground · 17 fast turn at
+wall · 18 wall jump · 19 wall jump crash (0.55 s) · 20 wall flip · 21 wall climb-over ·
+22 ledge grab · 23 ledge climb up · 24 ledge drop · 25 ledge push-off.
 
-See `tools/reference-capture/README.md`. To finish the missing moves: open Mill Brook →
-Warm-up 1, pause (right soft key) and run `python batch.py plans/w1.json`. Then do the same
-for Warm-up 2 with `plans/w2.json --only w2_wall`.
+`references/private/trick_report.csv` has the per-clip numbers behind the tables.
+
+## Continuing
+
+* Tricks in Warm-up 2:
+  `python session.py plans/session_a.json --headless` (also `_b`…`_e`). Already-captured
+  clips are skipped.
+* Obstacles, poles and higher FLOW need another mission. Add its menu screen to the headless
+  navigation and write a plan with triggers for that level.

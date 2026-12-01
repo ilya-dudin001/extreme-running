@@ -1,0 +1,28 @@
+{
+ "trials": [
+  {
+   "name": "ledge_climb_up",
+   "when": "wall",
+   "d": 80,
+   "keys": "up@0,up@2.2",
+   "reps": 3,
+   "dur": 5.0
+  },
+  {
+   "name": "ledge_drop_down",
+   "when": "wall",
+   "d": 80,
+   "keys": "up@0,down@2.2",
+   "reps": 3,
+   "dur": 4.5
+  },
+  {
+   "name": "ledge_back_jump",
+   "when": "wall",
+   "d": 80,
+   "keys": "up@0,back@2.2",
+   "reps": 3,
+   "dur": 4.5
+  }
+ ]
+}

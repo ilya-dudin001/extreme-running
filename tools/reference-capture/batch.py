@@ -1,4 +1,4 @@
-﻿"""Run a list of scenarios back to back (each restarts the mission via the
+"""Run a list of scenarios back to back (each restarts the mission via the
 pause menu 'Try again'), then track every clip.
 
 usage: python batch.py PLAN.json [--only PREFIX] [--skip-existing]

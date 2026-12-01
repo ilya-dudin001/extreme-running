@@ -59,15 +59,26 @@ and are not committed.
 
 ## Contextual / automatic behaviour seen in play (not stated in Help)
 
-* Running into a **wall with no key**: the runner **turns around by himself** after a
-  short stop (Warm-up 2 corridor). The tutorial hint: "push **BACK** just before you hit the
-  wall to **TURN** faster and earn points."
-* Running into the tall brick column in Warm-up 1 with no key: the runner **jumps onto the
-  wall and climbs a little by himself**, earning points (+50, then +58, then +4), and ends
-  **hanging** on the wall. **UP** while hanging gives only a short reach and he drops back
-  to the same hang (no ladder there). **BACKWARD** while hanging = wall jump away from the wall.
+* Running into a **wall with no key**: the runner stops and **turns around by himself**.
+  It takes ~1.5 s until he runs back. The tutorial hint: "push **BACK** just before you hit
+  the wall to **TURN** faster and earn points". BACK when the wall is ~0.3–0.7 s ahead =
+  kick off the wall and run back (+50).
+* **BACKWARD on open ground** = turn on the spot (~1 s, no points).
+* **Roof edge**: he hops off by himself (small 13 px hop).
+* **UP before a wall** (a jump that meets the wall):
+  * meets it high: he runs up the wall and climbs over by himself;
+  * meets it low: he **grabs the top edge and hangs**, waiting for a key. UP = climb up,
+    DOWN = drop, BACKWARD = push off.
+* In the air at a wall: **BACKWARD = wall jump** (+50), **FORWARD = wall flip** (+250). A
+  badly timed one slams him head-first into the wall.
+* **Ladders** (Warm-up 1 column) are grabbed and climbed automatically up to their top, where
+  he hangs. UP there is only a short reach.
+* **Flips** need FORWARD early in the jump (within ~0.1 s after take-off). Late flips don't
+  finish and give a bad landing.
 * After a long fall with no DOWN: hard landing / stumble, slow crawl back to speed, and the
-  hint "to make a softer LANDING press DOWN before you hit the ground."
+  hint "to make a softer LANDING press DOWN before you hit the ground". DOWN works any time
+  in the air up to touchdown.
+* Scoring tricks fill the letters of **FLOW** with yellow. A stumble empties it.
 * Tutorial bubbles do **not** pause the game; it keeps running under them.
 
 Timing windows and numbers: see `measurements.json` and `FINDINGS.md`.

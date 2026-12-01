@@ -1,4 +1,4 @@
-﻿"""Track the runner and the camera in a captured clip.
+"""Track the runner and the camera in a captured clip.
 
 usage:
   python track.py build-palette OUT.npy FRAME.png x0 y0 x1 y1 [FRAME2.png x0 y0 x1 y1 ...]
@@ -83,7 +83,7 @@ def find_runner(frame, pal, prev=None):
                 cx=float(xs.mean()), cy=float(ys.mean()))
 
 
-def cam_shift(prev: np.ndarray, cur: np.ndarray, excl: list, rng: int = 14):
+def cam_shift(prev: np.ndarray, cur: np.ndarray, excl: list, rng: int = 24, pred=None, win: int = 8, band=None):
     """Scenery shift between frames: returns (dx, dy) such that
     cur(x, y) ~= prev(x + dx, y + dy), i.e. the camera moved by (dx, dy)."""
     g0 = cv2.cvtColor(prev, cv2.COLOR_BGR2GRAY).astype(np.float32)
@@ -93,12 +93,25 @@ def cam_shift(prev: np.ndarray, cur: np.ndarray, excl: list, rng: int = 14):
     mask = np.ones_like(tpl)
     for x0, y0, x1, y1 in excl:
         mask[max(0, y0 - rng):max(0, y1 - rng), max(0, x0 - rng):max(0, x1 - rng)] = 0
+    if band is not None:  # only the foreground band around the runner (far layers scroll slower: parallax)
+        b0, b1 = max(0, band[0] - rng), max(0, band[1] - rng)
+        mask[:b0, :] = 0
+        mask[b1:, :] = 0
     # ignore flat sky (no information, and it is a parallax layer)
     gy, gx = np.gradient(tpl)
     mask *= (np.hypot(gx, gy) > 6).astype(np.float32)
     if mask.sum() < 200:
         return 0, 0, 0.0
     res = cv2.matchTemplate(g0, tpl, cv2.TM_SQDIFF, mask=mask)
+    if pred is not None:
+        # repeating scenery (fence posts) aliases: only accept shifts near the
+        # camera's current velocity
+        px, py = int(round(pred[0])) + rng, int(round(pred[1])) + rng
+        lim = np.full_like(res, np.inf)
+        y0, y1 = max(0, py - win), min(res.shape[0], py + win + 1)
+        x0, x1 = max(0, px - win), min(res.shape[1], px + win + 1)
+        lim[y0:y1, x0:x1] = res[y0:y1, x0:x1]
+        res = lim
     _, _, mn, _ = cv2.minMaxLoc(res)
     dx, dy = mn[0] - rng, mn[1] - rng
     q = float(res[mn[1], mn[0]] / mask.sum())
@@ -113,6 +126,7 @@ def track(clip: str, pal_path: str, overlay: int = 0) -> list[dict]:
     rows, prev_pos, prev_img = [], None, None
     camx = camy = 0
     last_change_img = None
+    pred = (0, 0)
     for i, path in enumerate(files):
         img = cv2.imread(path)
         changed = int(fr[i]["changed"]) if i < len(fr) else 1
@@ -125,7 +139,9 @@ def track(clip: str, pal_path: str, overlay: int = 0) -> list[dict]:
             if r:
                 excl.append((int(r["sx"] - r["w"] / 2) - 3, int(r["top"]) - 3,
                              int(r["sx"] + r["w"] / 2) + 3, int(r["sy"]) + 3))
-            dx, dy, _ = cam_shift(last_change_img, img, excl)
+            band = (int(r["top"]) - 20, int(r["sy"]) + 70) if r else None
+            dx, dy, _ = cam_shift(last_change_img, img, excl, pred=pred, band=band)
+            pred = (dx, dy)
         if changed:
             last_change_img = img
         camx += dx
@@ -175,5 +191,7 @@ if __name__ == "__main__":
     else:
         rows = track(a.clip, a.palette, a.overlay)
         print(f"{len(rows)} frames, runner found in {sum(r['found'] for r in rows)}")
+
+
 
 

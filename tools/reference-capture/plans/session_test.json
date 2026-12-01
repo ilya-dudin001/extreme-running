@@ -1,0 +1,1 @@
+{"trials": [{"name": "s_jump", "when": "flat", "keys": "up@0", "dur": 3.0}, {"name": "s_fastturn_d30", "when": "wall", "d": 30, "keys": "back@0", "dur": 2.5}]}

@@ -29,9 +29,12 @@ def load(clip):
     for r in tr:
         d = {k: (float(v) if v not in ("", None) else None) for k, v in r.items()}
         rows.append(d)
-    ok = next((float(k["t_ms"]) for k in keys if k["key"] == "lsoft" and k["action"] == "down"), 300.0)
+    if "trigger_ms" in meta:  # session clips: t=0 is the trigger moment
+        ok = float(meta["trigger_ms"])
+    else:  # batch clips: t=0 is the Ok that starts the run
+        ok = next((float(k["t_ms"]) for k in keys if k["key"] == "lsoft" and k["action"] == "down"), 300.0)
     presses = [(float(k["t_ms"]) - ok, k["key"]) for k in keys
-               if k["action"] == "down" and k["key"] not in ("lsoft",)]
+               if k["action"] == "down" and k["key"] not in ("lsoft", "trigger", "hint")]
     return rows, presses, ok, meta
 
 
@@ -69,9 +72,15 @@ def summary(clip):
     return out
 
 
-def sheet(clip, out, f0, f1, step=1, cols=8, crop=(96, 120), scale=2, only_changed=True, center=None):
+def sheet(clip, out, f0=0, f1=10**9, step=1, cols=8, crop=(96, 120), scale=2, only_changed=True, center=None, t_range=None, n_tiles=None):
     rows, presses, ok, meta = load(clip)
+    if t_range is not None:  # seconds relative to t=0 (trigger / run start)
+        f0 = next(i for i, r in enumerate(rows) if r["t_ms"] - ok >= t_range[0] * 1000)
+        f1 = max(i for i, r in enumerate(rows) if r["t_ms"] - ok <= t_range[1] * 1000)
+    f1 = min(f1, len(rows) - 1)
     idxs = [i for i in range(f0, f1 + 1, step) if (not only_changed or rows[i]["changed"])]
+    if n_tiles and len(idxs) > n_tiles:  # evenly pick n real game frames
+        idxs = [idxs[int(round(k * (len(idxs) - 1) / (n_tiles - 1)))] for k in range(n_tiles)]
     tiles = []
     pk = [(t + ok, k) for t, k in presses]
     prev_t = rows[idxs[0] - 1]["t_ms"] if idxs and idxs[0] > 0 else -1e9
@@ -118,8 +127,9 @@ if __name__ == "__main__":
     h = sub.add_parser("sheet")
     h.add_argument("clip")
     h.add_argument("out")
-    h.add_argument("--from", dest="f0", type=int, required=True)
-    h.add_argument("--to", dest="f1", type=int, required=True)
+    h.add_argument("--from", dest="f0", type=int, default=0)
+    h.add_argument("--to", dest="f1", type=int, default=10**9)
+    h.add_argument("--t", type=float, nargs=2, default=None, help="time range in s relative to t=0")
     h.add_argument("--step", type=int, default=1)
     h.add_argument("--cols", type=int, default=8)
     h.add_argument("--crop", type=int, nargs=2, default=[96, 120])
@@ -129,4 +139,7 @@ if __name__ == "__main__":
         for c in a.clips:
             print(json.dumps(summary(c)))
     else:
-        print(sheet(a.clip, a.out, a.f0, a.f1, a.step, a.cols, tuple(a.crop), only_changed=not a.all), "tiles")
+        print(sheet(a.clip, a.out, a.f0, a.f1, a.step, a.cols, tuple(a.crop), only_changed=not a.all, t_range=a.t), "tiles")
+
+
+

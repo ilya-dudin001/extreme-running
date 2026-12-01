@@ -1,0 +1,68 @@
+{
+ "trials": [
+  {
+   "name": "wall_up_d120",
+   "when": "wall",
+   "d": 120,
+   "keys": "up@0",
+   "reps": 1,
+   "dur": 4.0
+  },
+  {
+   "name": "wall_up_d100",
+   "when": "wall",
+   "d": 100,
+   "keys": "up@0",
+   "reps": 1,
+   "dur": 4.0
+  },
+  {
+   "name": "wall_up_d080",
+   "when": "wall",
+   "d": 80,
+   "keys": "up@0",
+   "reps": 1,
+   "dur": 4.0
+  },
+  {
+   "name": "wall_up_d060",
+   "when": "wall",
+   "d": 60,
+   "keys": "up@0",
+   "reps": 1,
+   "dur": 4.0
+  },
+  {
+   "name": "wall_up_d045",
+   "when": "wall",
+   "d": 45,
+   "keys": "up@0",
+   "reps": 1,
+   "dur": 4.0
+  },
+  {
+   "name": "wall_up_d030",
+   "when": "wall",
+   "d": 30,
+   "keys": "up@0",
+   "reps": 1,
+   "dur": 4.0
+  },
+  {
+   "name": "wall_up_d015",
+   "when": "wall",
+   "d": 15,
+   "keys": "up@0",
+   "reps": 1,
+   "dur": 4.0
+  },
+  {
+   "name": "wall_up3_d80",
+   "when": "wall",
+   "d": 80,
+   "keys": "up@0,up@0.25,up@0.5",
+   "reps": 3,
+   "dur": 4.5
+  }
+ ]
+}

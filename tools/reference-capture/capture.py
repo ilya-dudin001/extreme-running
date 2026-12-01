@@ -1,4 +1,4 @@
-﻿"""Record the emulator screen at a fixed rate while replaying a key script.
+"""Record the emulator screen at a fixed rate while replaying a key script.
 
 usage:
   python capture.py SCENARIO.json OUT_DIR [--fps 60] [--dur 4.0] [--pre 0.3]
@@ -78,11 +78,13 @@ def _templ_close(frame, name, x, y, tol=12.0) -> bool:
 
 
 def is_paused(f):
-    return _templ_close(f, "paused.png", 80, 0)
+    return _templ_close(f, "paused.png", 80, 0, tol=2.5) or (
+        os.path.exists(os.path.join(TEMPL_DIR, "paused_headless.png")) and _templ_close(f, "paused_headless.png", 80, 0, tol=2.5))
 
 
 def is_ok_prompt(f):
-    return _templ_match(f, "ok.png", 0, 306)
+    # window capture and headless (libretro) rendering place the label 1 px apart
+    return _templ_match(f, "ok.png", 0, 306) or _templ_match(f, "ok_headless.png", 0, 306)
 
 
 def run_setup(steps, hwnd):
@@ -253,6 +255,8 @@ if __name__ == "__main__":
     a = ap.parse_args()
     m = run(load_scenario(a.scenario), a.out, a.fps, a.dur, a.pre, a.title)
     print(json.dumps({k: v for k, v in m.items() if k != "scenario"}))
+
+
 
 
 

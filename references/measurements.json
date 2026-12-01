@@ -1,17 +1,22 @@
 {
-  "source": "Playman Extreme Running (J2ME, 2007), Nokia 6233 build, run in FreeJ2ME-Plus 1.53; observed from the screen only (no decompilation). Captured 2026-12-01 with tools/reference-capture (60 Hz screen capture, key events on the same clock).",
-  "units": "Phone-screen pixels (1:1, y down) and seconds. 'run time' t=0 = Ok on the last tutorial bubble, after which the runner starts by himself.",
-  "timing_caveat": "The game advanced one frame every 33 ms (30 Hz) in the emulator. If the original is tick-locked, a real phone running at a lower frame rate would be proportionally slower; per-tick values are given where useful (px/tick, px/tick^2).",
+  "source": "Playman Extreme Running (J2ME, 2007), Nokia 6233 build, 240x320, run in FreeJ2ME-Plus 1.53 (windowed for the first clips, then headless through its libretro pipe). Observed from the rendered frames only: no decompilation, no extracted assets. Captured 2026-12-01 with tools/reference-capture.",
+  "units": "Phone-screen pixels (1:1, y down) and seconds. For trick clips t=0 is the trigger (key sent ~25 ms later); for run clips t=0 is the Ok that starts the run. 'rise' = how far the bottom of the runner sprite is above the floor he left.",
+  "timing_caveat": "The game advanced one frame every ~33 ms (30 Hz) in the emulator. If the original is tick-locked, a slower real phone would be proportionally slower; per-tick values are given where useful.",
+  "accuracy": "Positions +-1 px on screen. World x from camera tracking: within a clip ~+-2 px; across long runs it can drift, so distances-to-wall at trigger time ('d') are only good to about +-20 px. Times +-1 game tick (33 ms).",
+
   "screen": {"w": 240, "h": 320, "fps": 30, "game_tick_ms": 33, "character_height_px": 55, "character_height_range_px": [51, 56], "character_bbox_w_px": [26, 40]},
   "screen_px_per_character_height": 55,
-  "to_remake_scale": {"remake_runner_px": 37, "factor": 0.673, "note": "multiply original px (and px/s, px/s^2) by 37/55 to get remake px"},
+  "sprite_heights_px": {"run": 55, "hang": 51, "jump_tuck": 45, "soft_landing_crouch": 46, "tiger_vault_dive": 27, "flip_tuck": 25, "roll": 28, "stumble": 31},
+  "to_remake_scale": {"remake_runner_px": 37, "factor": 0.673, "note": "multiply original px, px/s, px/s^2 by 37/55"},
+
   "camera": {
     "lookahead_px": 61,
-    "horizontal": "runner kept at screen x=59 (facing right) or x=177.5 (facing left), i.e. 61 px behind screen centre, ~181 px of view ahead of him",
-    "turn_pan": "after a turn the camera slides to the mirrored position in ~1.5-2 s (eased, no snap)",
-    "vertical_follow": "smooth follow; on flat roof feet sit at y~197 (62% of 320). After a 107 px drop feet settled at y~225, i.e. the camera did not fully recentre: looks like a vertical dead zone of ~30 px",
-    "smoothing": "eased both axes: at level start the camera pans from the intro view to the runner over ~2 s; during the 0.95 s fall it lagged behind (runner reached y~245 on screen at touchdown)"
+    "horizontal": "runner held at screen x=59 (facing right) or x=177.5 (facing left): 61 px behind the screen centre, ~181 px visible ahead",
+    "turn_pan": "after a turn the camera slides to the mirrored position in ~1.5-2 s, eased",
+    "vertical_follow": "eased; feet at y~197 (62%) on the start roof; after a 107 px drop the feet settled at y~225, i.e. a vertical dead zone of roughly 30 px",
+    "smoothing": "both axes eased; lags behind fast falls (feet reached y~245 at touchdown of the drop)"
   },
+
   "run": {
     "accel_time_s": 0.6,
     "accel_profile_px_s": {"t": [0.15, 0.45, 0.75, 1.05], "v": [21, 62, 88, 90]},
@@ -19,81 +24,131 @@
     "max_speed_px_tick": 3.0,
     "sprint_speed_px_s": null,
     "decel_time_s": null,
-    "turn": "No sprint and no brake: running is automatic and constant. Running into a wall with no input = automatic turn: stands at the wall ~0.4 s, then runs back (12 px back 0.7 s after contact, full reverse speed 87 px/s about 1 s after contact). Turning on open ground with BACKWARD was not measured."
+    "turn": "No sprint, brake or walk: running is automatic at one speed. Wall with no key: stops, turns by itself and is back at -60 px/s 1.5 s after stopping (3 reps: 1.47-1.54 s). BACK on open ground: turns on the spot, back at -60 px/s 0.9-1.14 s after the key (3 reps). BACK just before a wall: fast turn (see wall.fast_turn), back at -60 px/s 0.57 s after the key."
   },
-  "edge": {"auto_hop_at_roof_edge": true, "hop_rise_px": 13, "note": "at a roof edge the runner does a small automatic hop (no key), then falls"},
+
+  "edge": {"auto_hop_at_roof_edge": true, "hop_rise_px": 13, "note": "running off a roof edge the runner does a small automatic hop, no key"},
+
   "jump": {
+    "key": "UP while running",
     "standing_height_px": null,
-    "running_height_px": null,
-    "airtime_s": null,
-    "running_distance_px": null,
+    "running_height_px": 33,
+    "takeoff_delay_s": 0.18,
+    "liftoff_8px_s": 0.26,
+    "apex_time_s": 0.57,
+    "landing_time_s": 1.17,
+    "airtime_s": 0.99,
+    "running_distance_px": 80,
+    "air_speed_px_s": 84,
     "gravity_px_s2": 200,
     "gravity_px_tick2": 0.22,
+    "gravity_range_px_s2": [183, 234],
+    "rise_vs_fall": "asymmetric: ~0.3 s from take-off to apex, ~0.6 s from apex to landing (fast rise, slow floaty fall)",
+    "hold_effect": "none: UP held 0.6 s gives the same jump (3 reps)",
     "max_fall_speed_px_s": null,
     "fall_speed_at_touchdown_px_s": 205,
-    "air_control": "not measured (no key steering tested in the air)",
-    "why_null": "no runner exists standing still; the running UP jump scenario was planned (plans/w1.json) but not recorded because the capture session ended"
+    "air_control": "none observed: there is no left/right steering; FORWARD/BACKWARD in the air start tricks instead",
+    "why_null": "standing_height: the runner never stands still; max_fall_speed: no cap reached in a 107 px fall"
   },
+
   "landing": {
     "measured_drop_px": 95,
     "measured_fall_from_apex_px": 107,
     "airtime_edge_to_touchdown_s": 0.98,
     "safe_drop_px": null,
     "roll_required_drop_px": 95,
-    "roll_window_before_land_s": [0.51, 0.045],
-    "roll_window_note": "DOWN pressed 0.51 s (earliest tested; the whole fall is probably valid) to ~0.045 s before touchdown gives a soft landing; DOWN 0-30 ms before touchdown or after it = same as no press. Touchdown at 4.90-4.92 s in all 18 clips.",
-    "hard_landing_effect": "without DOWN: hands-on-ground stumble, sprite height drops to 31 px for ~0.5 s, the runner then crawls back up; distance covered in the 1.5 s after touchdown 46-50 px (vs ~135 px at full run). Tutorial hint pops up.",
-    "soft_landing_effect": "with DOWN in time: crouch to 46 px, keeps moving; 87-101 px in the 1.5 s after touchdown (earlier presses gave the higher values)"
+    "roll_window_before_land_s": [0.45, 0.015],
+    "roll_window_note": "DOWN from >=0.45 s before touchdown (earliest tested) up to touchdown itself (last success 15 ms before; 20 ms after = fail). 18 clips, touchdown at 4.83-4.92 s.",
+    "soft_landing_effect": "crouch (46 px), keeps full speed: 140-149 px covered in the 1.5 s after touchdown",
+    "hard_landing_effect": "hands on the ground (31 px) for ~0.5 s, slow get-up: 46-54 px in the 1.5 s after touchdown (~1 s lost). FLOW bar resets.",
+    "jump_landing_down": "DOWN late in a normal jump (0.9 s) also gives the landing roll: clean, +points (3 reps)"
   },
+
+  "roll": {"key": "DOWN while running", "starts_s": 0.2, "duration_s": 0.47, "sprite_px": 28, "progress_first_1s_px": 65, "progress_range_px": [62, 77], "speed_back_by_s": 1.5, "points": 20},
+
   "vaults": [
-    {"type": "low", "obstacle_h_px": null, "duration_s": null, "speed_kept": null, "press_window_px": null, "auto_if_no_press": null, "key": "UP (monkey) / FORWARD then DOWN (monkey to flip) / FORWARD then UP (spider vault)", "why_null": "no low obstacle in the two warm-up missions that were captured"},
-    {"type": "tiger", "obstacle_h_px": 0, "duration_s": null, "speed_kept": null, "press_window_px": null, "auto_if_no_press": false, "key": "FORWARD while running", "why_null": "planned, not recorded"},
-    {"type": "dash", "obstacle_h_px": null, "duration_s": null, "speed_kept": null, "press_window_px": null, "auto_if_no_press": false, "key": "DOWN just before an edge", "why_null": "not recorded"}
+    {"type": "tiger", "key": "FORWARD while running", "obstacle_h_px": 0, "takeoff_s": 0.35, "apex_px": 32.5, "landing_s": 0.87, "duration_s": 0.52, "air_dx_px": 53, "speed_kept": 1.0, "progress_first_1s_px": 110, "note": "a forward dive: shorter and lower than a jump but faster (+22% progress over the first second vs plain running). +100 points. 3 reps", "press_window_px": null, "auto_if_no_press": false},
+    {"type": "tiger + FORWARD / tiger + UP on flat ground", "key": "FORWARD then FORWARD/UP after 0.3 s", "note": "no visible change on flat ground (no obstacle) - same as a tiger vault; monkey-to-flip / spider vault need a low obstacle. 3 reps each", "obstacle_h_px": null, "duration_s": null, "speed_kept": null, "press_window_px": null, "auto_if_no_press": null},
+    {"type": "low obstacle: monkey / dash / monkey-to-flip / spider", "obstacle_h_px": null, "duration_s": null, "speed_kept": null, "press_window_px": null, "auto_if_no_press": null, "key": "see CONTROLS.md", "why_null": "no low obstacle in Warm-up 1/2"}
   ],
-  "ladder": {
-    "auto_grab": true,
-    "auto_climb": true,
-    "climb_speed_px_s": 61,
-    "climb_height_px": 116,
-    "climb_duration_s": 1.9,
-    "note": "running into the ladder on the Warm-up 1 column: the runner grabs and climbs by himself (points ticked up 2..50..108..112) and stops in a hang at the top of the rungs. UP there = short reach (~0.4 s) and back to the same hang; FORWARD did nothing visible."
+
+  "flips": {
+    "key": "FORWARD (front) / BACKWARD (back) in the air after UP",
+    "front_window_after_up_s": [0.13, 0.30],
+    "front_window_note": "FORWARD 0.13-0.27 s after UP (i.e. during the first ~0.1 s of the rise): flip completes, clean landing, +100 points. 0.33 s or later: flip starts but does not finish -> bad landing (53 px in the next 1 s instead of ~90), 0 points, FLOW bar resets. ~1.0 s or later: no flip. Sweep 0.134..1.072 s in 67 ms steps (1 rep each) + 3 reps at 0.45 s (all bad).",
+    "duration_s": 0.5,
+    "rise_px": 46,
+    "min_height_px": null,
+    "back_flip": "BACKWARD 0.45 s after UP on flat ground: bad landing in 3/3 (as the Moves page warns); earlier timings not tested",
+    "double_front": "FORWARD at 0.35 and 0.70 s: bad landing 3/3",
+    "fail_effect": "landing in the flip pose = stumble-like slowdown (~45-55 px in the next second), no points, FLOW resets"
   },
-  "ledge": {"auto_grab": null, "grab_reach_above_head_px": null, "climb_duration_s": null, "keys": {"climb": "UP"}, "why_null": "no ledge hang reached in the captured missions"},
+
   "wall": {
+    "fast_turn": {"key": "BACKWARD just before running into a wall", "window_before_contact_s": [0.33, 0.70], "window_note": "successful kicks happened 0.33-0.70 s after the key (= time to reach the wall, ~30-63 px away); further away the key is a plain ground turn, too late = auto turn", "kick_rise_px": 16, "kick_back_px": 26, "back_at_speed_after_key_s": 0.57, "points": 50, "reps": "3 at nominal 30 px (2 clean, 1 ground turn because d was off) + sweep 2..110 px"},
+    "auto_turn_no_key_s": 1.5,
     "wall_run_height_px": null,
     "wall_run_duration_s": null,
+    "wall_jump": {"key": "UP ~70 px before the wall, then BACKWARD as he reaches it", "press_after_up_s_ok": [0.45, 0.65, 0.75], "press_after_up_s_crash": [0.55], "press_after_up_s_no_effect": [0.35], "rise_px": 62, "apex_s": 1.3, "landing_s": 2.05, "back_dx_px": 72, "points": 50, "note": "BACK at 0.55 s crashed head-first into the wall in 3/3; at 0.35 s he had not reached the wall (no effect). Windows are 1 rep each - treat as indicative."},
     "wall_jump_vx": 82,
     "wall_jump_vy": -100,
-    "wall_jump_vy_range": [-117, -98],
-    "wall_jump_rise_px": 38,
-    "wall_jump_time_to_apex_s": 0.57,
-    "wall_jump_reaction_s": 0.13,
-    "wall_jump_note": "measured from a hang on the ladder, BACKWARD pressed: one repetition only (explore clip, 30 Hz). vy: -98 from a quadratic fit of the arc, -117 from apex time x g; -100 used.",
-    "auto_turn_stop_s": 0.4,
-    "keys": {"wall_jump": "BACKWARD just before hitting the wall (in the air) or while hanging", "wall_climb": "UP 1-3 times just before hitting the wall", "wall_flip": "FORWARD just before hitting the wall in the air", "fast_turn": "BACKWARD just before running into a wall"}
+    "wall_jump_from_hang": {"vx": -62, "rise_px": 37, "apex_after_key_s": 0.74, "landing_after_key_s": 1.46, "reps": 1, "older_measurement": "from the Warm-up 1 ladder hang: vx 82, vy -100, rise 38"},
+    "wall_flip": {"key": "UP ~70 px before the wall, then FORWARD as he reaches it", "rise_px": 71, "apex_s": 1.03, "landing_s": 1.83, "points": 250, "reps": 3},
+    "wall_climb_auto": "UP so that he meets the wall high (jump from ~45-65 px): he runs up the wall and climbs over the top by himself (rise to ~77 px, over in ~3 s). Jump from ~70-80 px: he meets the wall low and grabs the top edge into a hang (see ledge). Jump from >=100 px: lands before the wall and auto-turns. UP x3 at 80 px = same as one UP.",
+    "keys": {"wall_jump": "BACKWARD (in the air at the wall, or while hanging)", "wall_climb": "UP before the wall", "wall_flip": "FORWARD in the air at the wall", "fast_turn": "BACKWARD on the ground just before the wall"}
   },
+
+  "ledge": {
+    "auto_grab": true,
+    "grab_reach_above_head_px": null,
+    "hang_feet_above_floor_px": 21,
+    "wall_top_above_floor_px": 70,
+    "hang_reached_after_up_s": 1.15,
+    "climb_duration_s": 1.0,
+    "climb_note": "UP while hanging: moving forward 0.33 s after the key, standing/running on the roof ~1.0 s after it (3 reps)",
+    "drop_down": "DOWN while hanging: on the floor 0.4 s after the key, then turns and runs away from the wall (3 reps)",
+    "back_jump": "BACKWARD while hanging: pushes off, see wall.wall_jump_from_hang (1 rep)",
+    "waits_forever": true,
+    "keys": {"climb": "UP", "drop": "DOWN", "push_off": "BACKWARD"}
+  },
+
+  "ladder": {"auto_grab": true, "auto_climb": true, "climb_speed_px_s": 61, "climb_height_px": 116, "climb_duration_s": 1.9, "note": "Warm-up 1 column: grabbed and climbed without keys; stops in a hang at the top of the rungs; UP there = short reach and back"},
+
   "pole": {"grab_auto": null, "swing_period_s": null, "release_key": "FORWARD (pole jump) / BACKWARD (pole spin); DOWN = grab and slide", "release_trajectories": [], "why_null": "no pole in the captured missions"},
-  "flips": {"key": "FORWARD (front) / BACKWARD (back) in the air after UP", "duration_s": null, "min_height_px": null, "fail_effect": "per the Moves page, a back flip on flat ground at low speed fails; not measured"},
-  "flow": {"gain_events": ["tricks in succession without stumbling (Help text)", "fast BACK turn at a wall 'earns points' (hint)"], "loss_events": ["stumble (Help text)"], "multiplier_range": "HUD showed FLOW x1 in every captured clip", "decay": "not measured"},
+
+  "flow": {
+    "hud": "score (top right) and the word FLOW used as a bar: its letters fill with yellow from the left as tricks chain; 'x1' multiplier next to it",
+    "points": {"jump": 0, "roll": 20, "landing_roll": "yes (exact value not read)", "fast_turn": 50, "wall_jump": 50, "tiger_vault": 100, "front_flip_good": 100, "wall_flip": 250, "turn_on_ground": 0, "failed_flip": 0},
+    "gain_events": ["any scoring trick adds yellow to the FLOW bar"],
+    "loss_events": ["stumble / bad landing empties the bar"],
+    "multiplier_range": "stayed x1 in every clip (one trick per clip); the multiplier step was not reached",
+    "decay": "not measured"
+  },
+
   "animation": {
     "anim_fps": 30,
-    "frames_per_action": {"run_cycle": null, "roll": null, "vault": null, "climb": null, "flip": null},
-    "notes": "The sprite changes on almost every 33 ms game tick (smooth, many frames). Automatic pose counting failed against the busy background; see the contact sheets. Run step ~0.27-0.35 s by eye."
+    "frames_per_action": {"run_cycle": null, "roll": 14, "vault": 16, "climb": 30, "flip": 15},
+    "notes": "Counts = game ticks the action lasts (sprite changes on nearly every tick): roll 0.47 s, tiger vault 0.52 s air, ledge climb ~1.0 s, front flip ~0.5 s. Run cycle length not isolated automatically (see sheet 02)."
   },
+
   "repetitions": {
-    "run": "3 clips (w2_baseline_r1..r3) + 1 (run_start_r1, 30 Hz)",
-    "gravity": "3 falls (w2_baseline) + 1 wall-jump arc",
-    "landing_window": "18 clips: 3 without key + 15 DOWN press times in 67 ms steps",
-    "auto_turn": "3 clips",
-    "ladder_auto_climb": "4 clips (30 Hz explore)",
-    "wall_jump": "1 clip"
+    "run/gravity/landing window": "3 runs + 15-step DOWN sweep (Warm-up 2)",
+    "jump, jump hold, jump+DOWN, roll, tiger, tiger+FWD, tiger+UP, front flip @0.45, back flip, double flip, ground turn, wall flip, ledge climb, ledge drop": "3 each",
+    "front flip timing": "15-step sweep, 1 each",
+    "fast turn": "3 at nominal 30 px + 11-step distance sweep",
+    "wall jump": "3 at 0.55 s (crash) + 4 timings x1",
+    "ledge back jump": "1 (2 more attempts fell short of the wall)",
+    "wall climb distance": "8 distances x1 + 3 at 80 px"
   },
+
   "notes": [
-    "Run speed 89.7 / 90.1 / 90.3 px/s (3 reps), median 90.",
-    "Gravity 189 / 196 / 218 px/s^2 (3 falls, quadratic fit), wall-jump arc 205; median 200.",
-    "Touchdown time 4.90-4.97 s over 18 clips (+-1 tick).",
-    "Auto-turn wall contact at 8.15 / 8.18 / 8.20 s; standing at the wall 0.40-0.43 s.",
-    "Ladder hang height 152 / 155 / 155 / 155 px world y (climb 113-116 px).",
-    "Everything null was not recorded: the emulator was closed during the second batch, so the planned Warm-up 1 batch (jump, roll, tiger vault, flips, turn on ground, fast wall turn, wall climb) did not run. The scenarios are ready in tools/reference-capture/plans/."
+    "Run speed 89.7 / 90.1 / 90.3 px/s; reverse 91.2-91.6.",
+    "Gravity: 202 / 211 / 234 (3 drops, re-tracked), 183 from the jump's fall phase; 200 used.",
+    "Jump apex 33 / 33 / 33 px; landing 1.12-1.17 s; air distance 76-77 px after the 8 px liftoff.",
+    "Tiger vault air 50.5-71 px, progress in the first second 95-116 px.",
+    "Front flip good: 0.134, 0.201, 0.268 s (all clean, +100); bad: 0.335 ... 1.072 s.",
+    "Corridor in Warm-up 2 is 280 px between turn points (3 runs).",
+    "Not available in the captured missions: low/high obstacles (all vault variants except tiger), poles, rails, stairs, FLOW multiplier above x1."
   ]
 }
+

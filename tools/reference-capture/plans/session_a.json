@@ -1,0 +1,330 @@
+{
+ "trials": [
+  {
+   "name": "jump_running",
+   "when": "flat",
+   "keys": "up@0",
+   "reps": 3,
+   "dur": 2.6
+  },
+  {
+   "name": "jump_hold",
+   "when": "flat",
+   "keys": "up@0:0.6",
+   "reps": 3,
+   "dur": 2.6
+  },
+  {
+   "name": "roll",
+   "when": "flat",
+   "keys": "down@0",
+   "reps": 3,
+   "dur": 2.6
+  },
+  {
+   "name": "tiger_vault",
+   "when": "flat",
+   "keys": "fwd@0",
+   "reps": 3,
+   "dur": 2.6
+  },
+  {
+   "name": "turn_ground",
+   "when": "flat",
+   "keys": "back@0",
+   "reps": 3,
+   "dur": 2.6
+  },
+  {
+   "name": "front_flip",
+   "when": "flat",
+   "keys": "up@0,fwd@0.45",
+   "reps": 3,
+   "dur": 2.6
+  },
+  {
+   "name": "back_flip",
+   "when": "flat",
+   "keys": "up@0,back@0.45",
+   "reps": 3,
+   "dur": 2.6
+  },
+  {
+   "name": "double_front_flip",
+   "when": "flat",
+   "keys": "up@0,fwd@0.35,fwd@0.7",
+   "reps": 3,
+   "dur": 2.6
+  },
+  {
+   "name": "jump_land_down",
+   "when": "flat",
+   "keys": "up@0,down@0.9",
+   "reps": 3,
+   "dur": 2.6
+  },
+  {
+   "name": "tiger_then_fwd",
+   "when": "flat",
+   "keys": "fwd@0,fwd@0.3",
+   "reps": 3,
+   "dur": 2.6
+  },
+  {
+   "name": "tiger_then_up",
+   "when": "flat",
+   "keys": "fwd@0,up@0.3",
+   "reps": 3,
+   "dur": 2.6
+  },
+  {
+   "name": "fast_turn_d30",
+   "when": "wall",
+   "keys": "back@0",
+   "reps": 3,
+   "dur": 2.6,
+   "d": 30
+  },
+  {
+   "name": "wall_jump_d70",
+   "when": "wall",
+   "keys": "up@0,back@0.55",
+   "reps": 3,
+   "dur": 2.6,
+   "d": 70
+  },
+  {
+   "name": "wall_flip_d70",
+   "when": "wall",
+   "keys": "up@0,fwd@0.55",
+   "reps": 3,
+   "dur": 2.6,
+   "d": 70
+  },
+  {
+   "name": "front_flip_dt134",
+   "when": "flat",
+   "keys": "up@0,fwd@0.134",
+   "reps": 1,
+   "dur": 2.6
+  },
+  {
+   "name": "front_flip_dt201",
+   "when": "flat",
+   "keys": "up@0,fwd@0.201",
+   "reps": 1,
+   "dur": 2.6
+  },
+  {
+   "name": "front_flip_dt268",
+   "when": "flat",
+   "keys": "up@0,fwd@0.268",
+   "reps": 1,
+   "dur": 2.6
+  },
+  {
+   "name": "front_flip_dt335",
+   "when": "flat",
+   "keys": "up@0,fwd@0.335",
+   "reps": 1,
+   "dur": 2.6
+  },
+  {
+   "name": "front_flip_dt402",
+   "when": "flat",
+   "keys": "up@0,fwd@0.402",
+   "reps": 1,
+   "dur": 2.6
+  },
+  {
+   "name": "front_flip_dt469",
+   "when": "flat",
+   "keys": "up@0,fwd@0.469",
+   "reps": 1,
+   "dur": 2.6
+  },
+  {
+   "name": "front_flip_dt536",
+   "when": "flat",
+   "keys": "up@0,fwd@0.536",
+   "reps": 1,
+   "dur": 2.6
+  },
+  {
+   "name": "front_flip_dt603",
+   "when": "flat",
+   "keys": "up@0,fwd@0.603",
+   "reps": 1,
+   "dur": 2.6
+  },
+  {
+   "name": "front_flip_dt670",
+   "when": "flat",
+   "keys": "up@0,fwd@0.670",
+   "reps": 1,
+   "dur": 2.6
+  },
+  {
+   "name": "front_flip_dt737",
+   "when": "flat",
+   "keys": "up@0,fwd@0.737",
+   "reps": 1,
+   "dur": 2.6
+  },
+  {
+   "name": "front_flip_dt804",
+   "when": "flat",
+   "keys": "up@0,fwd@0.804",
+   "reps": 1,
+   "dur": 2.6
+  },
+  {
+   "name": "front_flip_dt871",
+   "when": "flat",
+   "keys": "up@0,fwd@0.871",
+   "reps": 1,
+   "dur": 2.6
+  },
+  {
+   "name": "front_flip_dt938",
+   "when": "flat",
+   "keys": "up@0,fwd@0.938",
+   "reps": 1,
+   "dur": 2.6
+  },
+  {
+   "name": "front_flip_dt1005",
+   "when": "flat",
+   "keys": "up@0,fwd@1.005",
+   "reps": 1,
+   "dur": 2.6
+  },
+  {
+   "name": "front_flip_dt1072",
+   "when": "flat",
+   "keys": "up@0,fwd@1.072",
+   "reps": 1,
+   "dur": 2.6
+  },
+  {
+   "name": "fast_turn_d110",
+   "when": "wall",
+   "keys": "back@0",
+   "reps": 1,
+   "dur": 2.6,
+   "d": 110
+  },
+  {
+   "name": "fast_turn_d090",
+   "when": "wall",
+   "keys": "back@0",
+   "reps": 1,
+   "dur": 2.6,
+   "d": 90
+  },
+  {
+   "name": "fast_turn_d070",
+   "when": "wall",
+   "keys": "back@0",
+   "reps": 1,
+   "dur": 2.6,
+   "d": 70
+  },
+  {
+   "name": "fast_turn_d055",
+   "when": "wall",
+   "keys": "back@0",
+   "reps": 1,
+   "dur": 2.6,
+   "d": 55
+  },
+  {
+   "name": "fast_turn_d045",
+   "when": "wall",
+   "keys": "back@0",
+   "reps": 1,
+   "dur": 2.6,
+   "d": 45
+  },
+  {
+   "name": "fast_turn_d035",
+   "when": "wall",
+   "keys": "back@0",
+   "reps": 1,
+   "dur": 2.6,
+   "d": 35
+  },
+  {
+   "name": "fast_turn_d025",
+   "when": "wall",
+   "keys": "back@0",
+   "reps": 1,
+   "dur": 2.6,
+   "d": 25
+  },
+  {
+   "name": "fast_turn_d018",
+   "when": "wall",
+   "keys": "back@0",
+   "reps": 1,
+   "dur": 2.6,
+   "d": 18
+  },
+  {
+   "name": "fast_turn_d012",
+   "when": "wall",
+   "keys": "back@0",
+   "reps": 1,
+   "dur": 2.6,
+   "d": 12
+  },
+  {
+   "name": "fast_turn_d006",
+   "when": "wall",
+   "keys": "back@0",
+   "reps": 1,
+   "dur": 2.6,
+   "d": 6
+  },
+  {
+   "name": "fast_turn_d002",
+   "when": "wall",
+   "keys": "back@0",
+   "reps": 1,
+   "dur": 2.6,
+   "d": 2
+  },
+  {
+   "name": "wall_jump_d70_dt035",
+   "when": "wall",
+   "keys": "up@0,back@0.35",
+   "reps": 1,
+   "dur": 2.6,
+   "d": 70
+  },
+  {
+   "name": "wall_jump_d70_dt045",
+   "when": "wall",
+   "keys": "up@0,back@0.45",
+   "reps": 1,
+   "dur": 2.6,
+   "d": 70
+  },
+  {
+   "name": "wall_jump_d70_dt065",
+   "when": "wall",
+   "keys": "up@0,back@0.65",
+   "reps": 1,
+   "dur": 2.6,
+   "d": 70
+  },
+  {
+   "name": "wall_jump_d70_dt075",
+   "when": "wall",
+   "keys": "up@0,back@0.75",
+   "reps": 1,
+   "dur": 2.6,
+   "d": 70
+  }
+ ]
+}

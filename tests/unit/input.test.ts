@@ -7,8 +7,8 @@ const raw = (held: VKey[] = [], pressed: VKey[] = []): RawInput => {
   const p = Object.fromEntries(VKEYS.map((k) => [k, pressed.includes(k)])) as RawInput['pressed'];
   return { held: h, pressed: p };
 };
-const ground = { facing: 1 as const, grounded: true, state: 'RUN' };
-const air = { facing: 1 as const, grounded: false, state: 'AIRBORNE' };
+const right = { facing: 1 as const, grounded: true, state: 'RUN' };
+const left = { facing: -1 as const, grounded: true, state: 'RUN' };
 
 describe('input', () => {
   it('InputManager: multitouch sources, edges, release on blur', () => {
@@ -20,7 +20,7 @@ describe('input', () => {
     expect(r.pressed.right && r.pressed.up).toBe(true);
     r = m.poll();
     expect(r.pressed.right).toBe(false);
-    m.press('right', 'kb:ArrowRight'); // already held by touch: no new edge
+    m.press('right', 'kb:ArrowRight');
     expect(m.poll().pressed.right).toBe(false);
     m.release('right', 'touch:1');
     expect(m.poll().held.right).toBe(true);
@@ -28,41 +28,29 @@ describe('input', () => {
     expect(m.poll().held.right).toBe(false);
   });
 
-  it('Classic: first press starts auto-run; back tap turns; forward tap is contextual; tricks only on the trick button', () => {
+  it('Classic = the original four directions; runs by itself; forward/back are relative to facing', () => {
     const c = new ClassicMapper();
-    expect(c.map(raw(), ground).dir).toBe(0);
-    let it = c.map(raw(['right'], ['right']), ground);
-    expect(it.dir).toBe(1);
-    expect(it.turn).toBe(false);
-    it = c.map(raw(['right'], ['right']), ground);
-    expect(it.context).toBe(true);
-    expect(it.jump).toBe(false);
-    expect(c.map(raw([], ['left']), ground).turn).toBe(true);
-    // directions and ↑ never flip in the air (no accidental somersaults)
-    expect(c.map(raw([], ['left']), air)).toMatchObject({ flipBack: false, turn: false });
-    expect(c.map(raw([], ['up']), air)).toMatchObject({ jump: true, flipFront: false });
-    expect(c.map(raw([], ['action']), air).flipFront).toBe(true);
-    expect(c.map(raw(['left'], ['interact']), air).flipBack).toBe(true);
-    expect(c.map(raw([], ['action']), ground)).toMatchObject({ action: true, flipFront: false });
-    expect(c.map(raw(['right']), ground)).toMatchObject({ sprint: true, forwardHeld: true });
-    expect(c.map(raw([], ['down']), ground).down).toBe(true);
+    expect(c.map(raw(), right).dir).toBe(1);
+    expect(c.map(raw(), left).dir).toBe(-1);
+    expect(c.map(raw([], ['right']), right)).toMatchObject({ fwd: true, back: false });
+    expect(c.map(raw([], ['left']), right)).toMatchObject({ fwd: false, back: true });
+    expect(c.map(raw([], ['left']), left)).toMatchObject({ fwd: true, back: false });
+    expect(c.map(raw([], ['right']), left)).toMatchObject({ fwd: false, back: true });
+    expect(c.map(raw([], ['up']), right).up).toBe(true);
+    expect(c.map(raw([], ['down']), right).down).toBe(true);
+    // Space / E / touch ◎ are aliases of FORWARD
+    expect(c.map(raw([], ['action']), right).fwd).toBe(true);
+    expect(c.map(raw([], ['interact']), left).fwd).toBe(true);
   });
 
-  it('Classic: starting toward the left turns the runner', () => {
-    const c = new ClassicMapper();
-    expect(c.map(raw(['left'], ['left']), ground).turn).toBe(true);
-  });
-
-  it('Modern: manual direction, space jumps, W/E contextual, flips in air', () => {
+  it('Modern: manual run, Space/W = UP, E = forward trick, Q = back trick', () => {
     const m = new ModernMapper();
-    expect(m.map(raw(['left']), ground).dir).toBe(-1);
-    expect(m.map(raw(['left', 'right']), ground).dir).toBe(0);
-    expect(m.map(raw([], ['action']), ground).jump).toBe(true);
-    expect(m.map(raw([], ['up']), ground).jump).toBe(true);
-    expect(m.map(raw([], ['up']), air).flipFront).toBe(false);
-    expect(m.map(raw([], ['interact']), ground).context).toBe(true);
-    expect(m.map(raw([], ['interact']), air).flipFront).toBe(true);
-    expect(m.map(raw(['left'], ['interact']), air).flipBack).toBe(true);
-    expect(m.map(raw(['sprint', 'right']), ground).sprint).toBe(true);
+    expect(m.map(raw(['left']), right).dir).toBe(-1);
+    expect(m.map(raw(['left', 'right']), right).dir).toBe(0);
+    expect(m.map(raw(), right).dir).toBe(0);
+    expect(m.map(raw([], ['action']), right).up).toBe(true);
+    expect(m.map(raw([], ['up']), right).up).toBe(true);
+    expect(m.map(raw([], ['interact']), right).fwd).toBe(true);
+    expect(m.map(raw([], ['back2']), right).back).toBe(true);
   });
 });

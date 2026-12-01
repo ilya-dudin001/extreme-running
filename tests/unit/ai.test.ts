@@ -11,7 +11,7 @@ describe('AI path following', () => {
     const c = new PlayerController(w, 100, FLOOR);
     const bot = new BotBrain({ waypoints: [{ x: 600, y: FLOOR }] }, 'perfect', 1);
     let mistakes = 0;
-    for (let i = 0; i < 600 && !bot.finished; i++) { c.step(SIM_DT, bot.decide(c)); mistakes += c.drainEvents().filter((e) => e.kind === 'mistake').length; }
+    for (let i = 0; i < 1500 && !bot.finished; i++) { c.step(SIM_DT, bot.decide(c)); mistakes += c.drainEvents().filter((e) => e.kind === 'mistake').length; }
     expect(bot.finished).toBe(true);
     expect(mistakes).toBe(0);
   });

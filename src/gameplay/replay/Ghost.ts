@@ -1,6 +1,6 @@
 import type { GhostFrame } from '../../storage/SaveManager';
 
-const ANIMS = ['idle', 'start_run', 'run', 'sprint', 'decelerate', 'turn', 'jump_start', 'airborne', 'fall', 'land_soft', 'land_hard', 'roll', 'vault_low', 'vault_high', 'monkey_vault', 'front_flip', 'back_flip', 'wall_run', 'wall_contact', 'wall_slide', 'wall_jump', 'ledge_grab', 'ledge_hang', 'ledge_climb', 'pole_swing', 'pole_grab', 'rail_balance', 'drop_down', 'stumble', 'recovery', 'victory'];
+const ANIMS = ['idle', 'run', 'decelerate', 'turn', 'wall_contact', 'jump_start', 'airborne', 'fall', 'land_soft', 'land_hard', 'get_up', 'roll', 'tiger_start', 'tiger_dive', 'dive_roll', 'dash_vault', 'monkey_vault', 'spider_vault', 'front_flip', 'back_flip', 'crash', 'wall_climb', 'wall_slide', 'climb_over', 'wall_jump', 'ledge_grab', 'ledge_hang', 'ledge_climb', 'pole_slide', 'pole_spin', 'rail_balance', 'stumble', 'recovery', 'victory'];
 
 /** Records position/animation against the mission timeline (no collisions on playback). */
 export class GhostRecorder {
@@ -26,11 +26,11 @@ export function encodeGhost(frames: GhostFrame[]): string {
     parts.push(`${(t - pt).toString(36)},${(x - px).toString(36)},${(y - py).toString(36)},${a.toString(36)},${Math.round(f.p * 35).toString(36)},${f.f === 1 ? 1 : 0}`);
     pt = t; px = x; py = y;
   }
-  return 'g1;' + parts.join(';');
+  return 'g2;' + parts.join(';');
 }
 
 export function decodeGhost(s: string): GhostFrame[] {
-  if (!s.startsWith('g1;')) return [];
+  if (!s.startsWith('g2;')) return [];
   const out: GhostFrame[] = [];
   let t = 0, x = 0, y = 0;
   for (const p of s.slice(3).split(';')) {

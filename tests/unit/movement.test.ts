@@ -1,219 +1,292 @@
+/**
+ * Reference conformance: the controller must reproduce the frame measurements
+ * of the original (references/measurements.json), converted to the remake's
+ * scale (×37/55). Tolerances are generous where the capture itself was ±1 tick.
+ */
 import { describe, expect, it } from 'vitest';
 import { PlayerController } from '../../src/gameplay/movement/PlayerController';
 import { DEFAULT_MOVEMENT } from '../../src/config/movement';
 import { makeWorld, run, solid, tricks } from '../helpers/sim';
+import { SIM_DT } from '../../src/config/movement';
 
+const K = 37 / 55;
 const FLOOR = 400;
-const floor = (x = -100, w = 3000) => solid(x, FLOOR, w, 100, { kind: 'ground' });
-/** press once at time t0 (one sim step wide) */
-const tap = (t: number, t0: number) => t >= t0 && t < t0 + 0.009;
+const floor = (x = -200, w = 4000) => solid(x, FLOOR, w, 100, { kind: 'ground' });
+/** one-step press at time t0 */
+const at = (t: number, t0: number) => t >= t0 && t < t0 + SIM_DT * 0.99;
+const runner = (parts: Parameters<typeof makeWorld>[0], x = 100, y = FLOOR) => new PlayerController(makeWorld(parts), x, y);
 
-describe('running', () => {
-  it('accelerates to run speed and sprint speed', () => {
-    const c = new PlayerController(makeWorld({ solids: [floor()] }), 100, FLOOR);
-    run(c, 1, () => ({ dir: 1 }));
-    expect(c.vx).toBeCloseTo(DEFAULT_MOVEMENT.runSpeed, 0);
-    expect(c.state).toBe('RUN');
-    run(c, 1, () => ({ dir: 1, sprint: true }));
-    expect(c.vx).toBeCloseTo(DEFAULT_MOVEMENT.sprintSpeed, 0);
-    expect(c.state).toBe('SPRINT');
+/** Runs at full speed first (classic auto-run), then applies the script; returns a trace. */
+function trace(c: PlayerController, seconds: number, script: (t: number, c: PlayerController) => Partial<{ up: boolean; down: boolean; fwd: boolean; back: boolean; dir: -1 | 0 | 1 }>) {
+  const pts: { t: number; x: number; y: number; s: string; g: boolean }[] = [];
+  const r = run(c, seconds, (t, cc) => ({ dir: cc.facing, ...script(t, cc) }), (t, cc) => pts.push({ t, x: cc.x, y: cc.y, s: cc.state, g: cc.grounded }));
+  return { ...r, pts };
+}
+
+describe('run (original: constant 90 px/s, full speed in ~0.6–0.8 s, no sprint)', () => {
+  it('reaches 61 px/s in about 0.65 s and stays there', () => {
+    const c = runner({ solids: [floor()] });
+    const r = trace(c, 2, () => ({}));
+    const v = (t: number) => { const a = r.pts.find((p) => p.t >= t)!, b = r.pts.find((p) => p.t >= t + 0.1)!; return (b.x - a.x) / (b.t - a.t); };
+    expect(v(0.15)).toBeLessThan(30);
+    expect(v(0.45)).toBeGreaterThan(30);
+    expect(c.vx).toBeCloseTo(90 * K, 0);
+    expect(v(1.5)).toBeCloseTo(61, 0);
   });
+});
 
-  it('turns with a skid and runs the other way', () => {
-    const c = new PlayerController(makeWorld({ solids: [floor()] }), 300, FLOOR);
-    run(c, 1, () => ({ dir: 1 }));
-    const { states } = run(c, 1, () => ({ dir: -1 }));
-    expect(states).toContain('TURN');
+describe('jump (original: take-off 0.18 s after UP, rise 33 px, airtime ≈ 1.0 s, ≈ 80 px)', () => {
+  const jump = () => {
+    const c = runner({ solids: [floor()] });
+    run(c, 1.5, (_t, cc) => ({ dir: cc.facing }));
+    const x0 = c.x;
+    const r = trace(c, 2, (t) => ({ up: at(t, 0) }));
+    const air = r.pts.filter((p) => !p.g);
+    const apex = air.reduce((a, p) => (p.y < a.y ? p : a));
+    return { r, takeoff: air[0]!.t, apexH: FLOOR - apex.y, apexT: apex.t, land: air[air.length - 1]!.t, dx: air[air.length - 1]!.x - air[0]!.x, x0 };
+  };
+  it('crouches 0.18 s before leaving the ground', () => { expect(jump().takeoff).toBeCloseTo(0.18, 1); });
+  it('rises ≈ 22 px (33 × 0.673), quickly', () => {
+    const j = jump();
+    expect(j.apexH).toBeGreaterThan(20);
+    expect(j.apexH).toBeLessThan(25);
+    expect(j.apexT - j.takeoff).toBeLessThan(0.42);
+  });
+  it('floats down slower than it rose; ≈ 1.0 s airtime and ≈ 54 px distance', () => {
+    const j = jump();
+    expect(j.land - j.apexT).toBeGreaterThan((j.apexT - j.takeoff) * 1.4);
+    expect(j.land - j.takeoff).toBeGreaterThan(0.85);
+    expect(j.land - j.takeoff).toBeLessThan(1.1);
+    expect(j.dx).toBeGreaterThan(48);
+    expect(j.dx).toBeLessThan(64);
+  });
+  it('has no air steering: holding back in the air does not change the arc', () => {
+    const mk = (dir: -1 | 1) => { const c = runner({ solids: [floor()] }); run(c, 1.5, (_t, cc) => ({ dir: cc.facing })); run(c, 0.3, (t) => ({ dir: 1, up: at(t, 0) })); run(c, 0.4, () => ({ dir })); return c.x; };
+    expect(mk(-1)).toBeCloseTo(mk(1), 1);
+  });
+});
+
+describe('landing (original: drop 95 px without DOWN = hard landing; DOWN any time in the air = soft)', () => {
+  const dropWorld = () => ({ solids: [solid(-200, 300, 500, 300), floor(300)] });
+  it('runs off the roof edge with a small automatic hop', () => {
+    const c = runner(dropWorld(), 260, 300);
+    const r = trace(c, 3, () => ({}));
+    const minY = Math.min(...r.pts.filter((p) => p.x > 300).map((p) => p.y));
+    expect(300 - minY).toBeGreaterThan(5);
+    expect(300 - minY).toBeLessThan(14);
+  });
+  it('a 100 px drop without DOWN is a hard landing that costs progress', () => {
+    const c = runner(dropWorld(), 250, 300);
+    const r = trace(c, 3, () => ({}));
+    expect(r.states).toContain('LAND_HARD');
+    expect(r.events.some((e) => e.kind === 'mistake')).toBe(true);
+  });
+  it('DOWN early in the fall (0.45 s before touchdown) still gives the soft landing at full speed', () => {
+    const c = runner(dropWorld(), 250, 300);
+    const r = trace(c, 3, (t, cc) => ({ down: !cc.grounded && cc.y < 320 && cc.y > 312 }));
+    expect(r.states).not.toContain('LAND_HARD');
+    expect(r.states).toContain('LAND_SOFT');
+    expect(tricks(r.events)).toContain('landing_roll');
+    expect(Math.abs(c.vx)).toBeGreaterThan(55);
+  });
+  it('a normal jump with DOWN before landing also gives a landing roll', () => {
+    const c = runner({ solids: [floor()] });
+    run(c, 1.5, (_t, cc) => ({ dir: cc.facing }));
+    const r = trace(c, 2, (t, cc) => ({ up: at(t, 0), down: !cc.grounded && cc.vy > 30 && cc.vy < 34 }));
+    expect(tricks(r.events)).toContain('landing_roll');
+  });
+});
+
+describe('flips (original: FORWARD 0.13–0.27 s after UP = clean +100; from 0.33 s = bad landing)', () => {
+  const flipAt = (dt: number, key: 'fwd' | 'back' = 'fwd') => {
+    const c = runner({ solids: [floor()] });
+    run(c, 1.5, (_t, cc) => ({ dir: cc.facing }));
+    return trace(c, 2.5, (t) => ({ up: at(t, 0), [key]: at(t, dt) }));
+  };
+  it.each([0.13, 0.2, 0.27])('FORWARD at %s s after UP completes a front flip', (dt) => {
+    const r = flipAt(dt);
+    expect(tricks(r.events)).toContain('front_flip');
+    expect(r.events.some((e) => e.kind === 'mistake')).toBe(false);
+  });
+  it.each([0.4, 0.6])('FORWARD at %s s after UP (too late) ends in a bad landing, no points', (dt) => {
+    const r = flipAt(dt);
+    expect(tricks(r.events)).not.toContain('front_flip');
+    expect(r.events.some((e) => e.kind === 'mistake' && e.reason === 'bad_flip')).toBe(true);
+  });
+  it('a back flip on flat ground fails (as the Moves page warns)', () => {
+    const r = flipAt(0.2, 'back');
+    expect(tricks(r.events)).not.toContain('back_flip');
+    expect(r.events.some((e) => e.kind === 'mistake')).toBe(true);
+  });
+  it('a back flip off a roof (enough airtime) succeeds', () => {
+    const c = runner({ solids: [solid(-200, 300, 500, 300), floor(300)] }, 260, 300);
+    const r = trace(c, 3, (_t, cc) => ({ up: cc.x > 285 && cc.x < 287 && cc.grounded, back: cc.state === 'AIRBORNE' && cc.airTime < 0.05, down: cc.state === 'FALL' && cc.y > 360 }));
+    expect(tricks(r.events)).toContain('back_flip');
+  });
+});
+
+describe('ground moves', () => {
+  it('DOWN = roll at ~72% speed, +points', () => {
+    const c = runner({ solids: [floor()] });
+    run(c, 1.5, (_t, cc) => ({ dir: cc.facing }));
+    const r = trace(c, 1.2, (t) => ({ down: at(t, 0) }));
+    expect(r.states).toContain('ROLL');
+    expect(tricks(r.events)).toContain('roll');
+  });
+  it('FORWARD = tiger vault: a dive that covers more ground than running', () => {
+    const mk = (fwd: boolean) => { const c = runner({ solids: [floor()] }); run(c, 1.5, (_t, cc) => ({ dir: cc.facing })); const x0 = c.x; const r = trace(c, 1, (t) => ({ fwd: fwd && at(t, 0) })); return { dx: c.x - x0, r }; };
+    const tiger = mk(true), plain = mk(false);
+    expect(tiger.r.states).toContain('TIGER_DIVE');
+    expect(tricks(tiger.r.events)).toContain('tiger_vault');
+    expect(tiger.dx).toBeGreaterThan(plain.dx * 1.1);
+  });
+  it('BACK on open ground turns around in about 1 s', () => {
+    const c = runner({ solids: [floor()] });
+    run(c, 1.5, (_t, cc) => ({ dir: cc.facing }));
+    const r = trace(c, 2, (t) => ({ back: at(t, 0) }));
+    const back = r.pts.find((p, i) => i > 0 && p.x < r.pts[i - 1]!.x && c.facing === -1 && Math.abs(p.x - r.pts[i - 1]!.x) / SIM_DT > 55);
     expect(c.facing).toBe(-1);
-    expect(c.vx).toBeLessThan(-100);
+    expect(back!.t).toBeGreaterThan(0.7);
+    expect(back!.t).toBeLessThan(1.25);
   });
+  it('running into a low obstacle without a move trips you', () => {
+    const c = runner({ solids: [floor(), solid(300, FLOOR - 12, 24, 12, { kind: 'prop', vault: true })] });
+    const r = trace(c, 5, () => ({}));
+    expect(r.states).toContain('STUMBLE');
+  });
+});
 
-  it('is deterministic', () => {
-    const mk = () => new PlayerController(makeWorld({ solids: [floor(), solid(400, FLOOR - 12, 24, 12, { kind: 'prop', vault: true })] }), 100, FLOOR);
+describe('walls (original: auto stop-and-turn ~1.5 s; BACK before the wall = fast turn ~0.57 s, +50)', () => {
+  const wallWorld = () => ({ solids: [floor(), solid(400, 0, 60, FLOOR)] });
+  it('without a key he stops at the wall and turns by himself', () => {
+    const c = runner(wallWorld(), 300);
+    const r = trace(c, 4, () => ({}));
+    expect(r.states).toContain('WALL_CONTACT');
+    expect(c.facing).toBe(-1);
+    const contact = r.pts.find((p) => p.s === 'WALL_CONTACT')!.t;
+    const fast = r.pts.find((p) => p.t > contact && c.facing === -1 && p.s === 'RUN')!.t;
+    expect(fast - contact).toBeGreaterThan(1.1);
+    expect(fast - contact).toBeLessThan(1.9);
+  });
+  it('BACK ~0.5 s before the wall kicks off it and runs back (+fast turn)', () => {
+    const c = runner(wallWorld(), 300);
+    const r = trace(c, 4, (_t, cc) => ({ back: cc.x > 360 && cc.x < 362 && cc.facing === 1 }));
+    expect(tricks(r.events)).toContain('fast_turn');
+    expect(r.states).not.toContain('WALL_CONTACT');
+  });
+  it('UP ~47 px before a tall wall then BACK at the wall = wall jump (rise ≈ 42, back ≈ 48)', () => {
+    const c = runner(wallWorld(), 250);
+    let x0 = 0, minY = FLOOR, landX = 0;
+    const r = trace(c, 4, (_t, cc) => {
+      if (cc.state === 'WALL_JUMP' && !x0) x0 = cc.x;
+      if (x0 && !landX) { minY = Math.min(minY, cc.y); if (cc.grounded) landX = cc.x; }
+      return { up: cc.x > 347 && cc.x < 349 && cc.grounded, back: cc.state === 'WALL_SLIDE' };
+    });
+    expect(tricks(r.events)).toContain('wall_jump');
+    expect(FLOOR - minY).toBeGreaterThan(30);
+    expect(x0 - landX).toBeGreaterThan(30);
+    expect(c.facing).toBe(-1);
+  });
+  it('FORWARD at the wall = wall flip (+250)', () => {
+    const c = runner(wallWorld(), 250);
+    const r = trace(c, 4, (_t, cc) => ({ up: cc.x > 347 && cc.x < 349 && cc.grounded, fwd: cc.state === 'WALL_SLIDE' }));
+    expect(tricks(r.events)).toContain('wall_flip');
+  });
+  it('a flip that runs into a wall slams him into it', () => {
+    const c = runner(wallWorld(), 330);
+    const r = trace(c, 3, (_t, cc) => ({ up: cc.x > 366 && cc.x < 368 && cc.grounded, fwd: cc.state === 'JUMP_START' }));
+    expect(r.states).toContain('CRASH');
+  });
+});
+
+describe('ledges (original: wall 70 px met low = hang with feet 21 px up; UP climbs ~1.0 s; DOWN drops 0.4 s; met high = climbs over)', () => {
+  const H = Math.round(70 * K); // 47
+  const ledgeWorld = () => ({ solids: [floor(), solid(400, FLOOR - H, 300, H)] });
+  it('a jump from ~54 px meets the wall low: grabs the top and hangs, waiting', () => {
+    const c = runner(ledgeWorld(), 250);
+    const r = trace(c, 5, (_t, cc) => ({ up: cc.x > 339 && cc.x < 341 && cc.grounded }));
+    expect(r.states).toContain('LEDGE_HANG');
+    expect(c.state).toBe('LEDGE_HANG');
+    expect(FLOOR - c.y).toBeCloseTo(21 * K, -1);
+  });
+  it('a jump from ~35 px meets it high: climbs over by itself', () => {
+    const c = runner(ledgeWorld(), 250);
+    const r = trace(c, 5, (_t, cc) => ({ up: cc.x > 358 && cc.x < 360 && cc.grounded }));
+    expect(r.states).toContain('CLIMB_OVER');
+    expect(c.y).toBe(FLOOR - H);
+    expect(tricks(r.events)).toContain('wall_climb');
+  });
+  it('hanging: UP climbs up in ~1 s, DOWN drops and turns away, BACK pushes off', () => {
+    const hang = () => { const c = runner(ledgeWorld(), 250); run(c, 5, (_t, cc) => ({ dir: cc.facing, up: cc.x > 339 && cc.x < 341 && cc.grounded })); return c; };
+    const a = hang();
+    const ra = trace(a, 1.5, (t) => ({ up: at(t, 0) }));
+    expect(tricks(ra.events)).toContain('ledge_climb');
+    expect(a.y).toBe(FLOOR - H);
+    const b = hang();
+    trace(b, 2, (t) => ({ down: at(t, 0) }));
+    expect(b.y).toBe(FLOOR);
+    expect(b.facing).toBe(-1);
+    const d = hang();
+    const rd = trace(d, 2, (t) => ({ back: at(t, 0) }));
+    expect(tricks(rd.events)).toContain('wall_jump');
+    expect(d.facing).toBe(-1);
+  });
+  it('UP presses at a tall wall climb higher (1–3 presses)', () => {
+    const tall = { solids: [floor(), solid(400, FLOOR - 75, 300, 75)] };
+    const none = runner(tall, 250);
+    trace(none, 5, (_t, cc) => ({ up: cc.x > 352 && cc.x < 354 && cc.grounded }));
+    expect(none.y).toBe(FLOOR);
+    const c = runner(tall, 250);
+    trace(c, 6, (_t, cc) => ({ up: (cc.x > 352 && cc.x < 354 && cc.grounded) || ((cc.state === 'WALL_SLIDE') && cc.stateTime < 0.02) }));
+    expect(c.y).toBeLessThan(FLOOR - 70);
+  });
+});
+
+describe('obstacles & poles (from the Moves pages)', () => {
+  it('UP over a low obstacle mid-jump = monkey vault', () => {
+    const c = runner({ solids: [floor(), solid(400, FLOOR - 14, 30, 14, { kind: 'prop', vault: true })] }, 300);
+    const r = trace(c, 4, (_t, cc) => ({ up: (cc.x > 372 && cc.x < 374 && cc.grounded) || (!cc.grounded && cc.x > 400 && cc.x < 403) }));
+    expect(tricks(r.events)).toContain('monkey_vault');
+  });
+  it('tiger vault then UP over the obstacle = spider vault; then DOWN = monkey-to-flip', () => {
+    const w = () => ({ solids: [floor(), solid(400, FLOOR - 12, 30, 12, { kind: 'prop', vault: true })] });
+    const a = runner(w(), 300);
+    const ra = trace(a, 4, (_t, cc) => ({ fwd: cc.x > 366 && cc.x < 368 && cc.grounded, up: cc.state === 'TIGER_DIVE' && cc.x > 400 && cc.x < 410 }));
+    expect(tricks(ra.events)).toContain('spider_vault');
+    const b = runner(w(), 300);
+    const rb = trace(b, 4, (_t, cc) => ({ fwd: cc.x > 366 && cc.x < 368 && cc.grounded, down: cc.state === 'TIGER_DIVE' && cc.x > 400 && cc.x < 410 }));
+    expect(rb.states).toContain('MONKEY_TO_FLIP');
+  });
+  it('DOWN at a roof edge = dash vault across the gap', () => {
+    const c = runner({ solids: [solid(-200, 300, 500, 300), solid(370, 300, 400, 300)] }, 250, 300);
+    const r = trace(c, 3, (_t, cc) => ({ down: cc.x > 290 && cc.x < 292 && cc.grounded }));
+    expect(r.states).toContain('DASH_VAULT');
+    expect(c.y).toBe(300);
+    expect(c.x).toBeGreaterThan(370);
+  });
+  it('lamp post: DOWN = slide down, FORWARD = pole jump, BACK = pole spin (reverses)', () => {
+    const w = () => ({ solids: [floor()], poles: [{ id: 'p', x: 360, y: FLOOR - 60, h: 60 }] });
+    const a = runner(w(), 250);
+    const ra = trace(a, 4, (_t, cc) => ({ up: cc.x > 330 && cc.x < 332 && cc.grounded, fwd: !cc.grounded && Math.abs(cc.x - 360) < 3 }));
+    expect(tricks(ra.events)).toContain('pole_jump');
+    const b = runner(w(), 250);
+    const rb = trace(b, 4, (_t, cc) => ({ up: cc.x > 330 && cc.x < 332 && cc.grounded, back: !cc.grounded && Math.abs(cc.x - 360) < 3 }));
+    expect(tricks(rb.events)).toContain('pole_spin');
+    expect(b.facing).toBe(-1);
+  });
+});
+
+describe('determinism', () => {
+  it('same inputs → same trajectory', () => {
+    const mk = () => runner({ solids: [floor(), solid(400, FLOOR - 47, 300, 47)] });
     const a = mk(), b = mk();
-    const s = (t: number) => ({ dir: 1 as const, jump: tap(t, 0.5) || tap(t, 1.4) });
-    run(a, 3, s); run(b, 3, s);
+    const s = (t: number) => ({ dir: 1 as const, up: at(t, 3.1) || at(t, 6), fwd: at(t, 1) });
+    run(a, 8, s); run(b, 8, s);
     expect(a.x).toBe(b.x);
     expect(a.y).toBe(b.y);
+    expect(a.state).toBe(b.state);
   });
-});
-
-describe('jumping and landing', () => {
-  it('clears a 70px rooftop gap with a running jump', () => {
-    const w = makeWorld({ solids: [solid(0, FLOOR, 300, 200), solid(370, FLOOR, 300, 200)] });
-    const c = new PlayerController(w, 100, FLOOR);
-    run(c, 5, (_t, cc) => ({ dir: 1, jump: cc.x > 292 && cc.x < 298 && cc.grounded }));
-    expect(c.x).toBeGreaterThan(400);
-    expect(c.y).toBe(FLOOR);
-  });
-
-  it('hard landing without roll causes LAND_HARD; with roll becomes landing roll', () => {
-    const mk = () => new PlayerController(makeWorld({ solids: [solid(0, 200, 200, 400), floor(0)] }), 150, 200);
-    const a = mk();
-    const ra = run(a, 2, () => ({ dir: 1 }));
-    expect(ra.states).toContain('LAND_HARD');
-    expect(ra.events.some((e) => e.kind === 'mistake')).toBe(true);
-    const b = mk();
-    const rb = run(b, 2, (_t, cc) => ({ dir: 1, down: cc.state === 'FALL' && cc.y > FLOOR - 40 && cc.y < FLOOR - 30 }));
-    expect(rb.states).toContain('ROLL');
-    expect(tricks(rb.events)).toContain('landing_roll');
-    expect(rb.states).not.toContain('LAND_HARD');
-  });
-
-  it('does not tunnel through a thin one-way platform at max fall speed', () => {
-    const w = makeWorld({ solids: [floor()], oneWays: [{ id: 'p', x: 0, y: 390, w: 400, kind: 'slab' }] });
-    const c = new PlayerController(w, 100, -400);
-    run(c, 2, () => ({ dir: 0 }));
-    expect(c.y).toBe(390);
-  });
-
-  it('drops through a one-way platform on down', () => {
-    const w = makeWorld({ solids: [floor()], oneWays: [{ id: 'p', x: 0, y: 360, w: 400, kind: 'slab' }] });
-    const c = new PlayerController(w, 100, 360);
-    run(c, 1.5, (t) => ({ dir: 0, down: tap(t, 0.2) }));
-    expect(c.y).toBe(FLOOR);
-  });
-
-  it('jumping into a ceiling stops upward motion', () => {
-    const w = makeWorld({ solids: [floor(), solid(50, FLOOR - 50, 200, 10)] });
-    const c = new PlayerController(w, 100, FLOOR);
-    run(c, 0.5, (t) => ({ dir: 0, jump: tap(t, 0.05) }));
-    expect(c.y - c.h).toBeGreaterThanOrEqual(FLOOR - 40);
-  });
-});
-
-describe('vaults', () => {
-  it('vaults a bench, preserving momentum', () => {
-    const bench = solid(400, FLOOR - 12, 24, 12, { kind: 'prop', vault: true, id: 'bench' });
-    const c = new PlayerController(makeWorld({ solids: [floor(), bench] }), 100, FLOOR);
-    const r = run(c, 5, (_t, cc) => ({ dir: 1, jump: cc.x > 372 && cc.x < 380 }));
-    expect(r.states).toContain('VAULT_LOW');
-    expect(tricks(r.events)).toContain('vault_low');
-    expect(c.x).toBeGreaterThan(450);
-    expect(Math.abs(c.vx)).toBeGreaterThan(95);
-  });
-
-  it('monkey vaults a wide medium obstacle', () => {
-    const box = solid(400, FLOOR - 20, 40, 20, { kind: 'prop', vault: true });
-    const c = new PlayerController(makeWorld({ solids: [floor(), box] }), 100, FLOOR);
-    const r = run(c, 4, (_t, cc) => ({ dir: 1, jump: cc.x > 370 && cc.x < 378 }));
-    expect(r.states).toContain('MONKEY_VAULT');
-    expect(c.x).toBeGreaterThan(460);
-  });
-
-  it('trips when running into an obstacle without vaulting', () => {
-    const bench = solid(400, FLOOR - 12, 24, 12, { kind: 'prop', vault: true });
-    const c = new PlayerController(makeWorld({ solids: [floor(), bench] }), 100, FLOOR);
-    const r = run(c, 3, () => ({ dir: 1 }));
-    expect(r.states).toContain('STUMBLE');
-    expect(c.x).toBeLessThan(400);
-  });
-
-  it('does not vault from an unreasonable distance', () => {
-    const bench = solid(400, FLOOR - 12, 24, 12, { kind: 'prop', vault: true });
-    const c = new PlayerController(makeWorld({ solids: [floor(), bench] }), 100, FLOOR);
-    const r = run(c, 2.4, (_t, cc) => ({ dir: 1, jump: cc.x > 300 && cc.x < 304 }));
-    expect(r.states).not.toContain('VAULT_LOW');
-    expect(r.states).toContain('JUMP_START');
-  });
-});
-
-describe('walls and ledges', () => {
-  it('jump-grabs a 64px ledge, hangs, and climbs on top', () => {
-    const block = solid(400, FLOOR - 64, 200, 64);
-    const c = new PlayerController(makeWorld({ solids: [floor(), block] }), 100, FLOOR);
-    const r = run(c, 4, (_t, cc) => ({ dir: 1, jump: cc.x > 340 && cc.x < 344 && cc.grounded, upHeld: cc.state === 'LEDGE_HANG' }));
-    expect(r.states).toContain('LEDGE_HANG');
-    expect(r.states).toContain('LEDGE_CLIMB');
-    expect(tricks(r.events)).toContain('ledge_climb');
-    expect(c.y).toBe(FLOOR - 64);
-    expect(c.x).toBeGreaterThan(400);
-  });
-
-  it('wall-runs up a 104px wall and climbs it', () => {
-    const block = solid(400, FLOOR - 104, 200, 104);
-    const c = new PlayerController(makeWorld({ solids: [floor(), block] }), 100, FLOOR);
-    let onTop = false;
-    const r = run(c, 6, (_t, cc) => { if (cc.grounded && cc.y === FLOOR - 104) onTop = true; return { dir: 1, forwardHeld: true, jump: cc.x > 384 && cc.x < 390 && cc.grounded }; });
-    expect(r.states).toContain('WALL_RUN');
-    expect(r.states).toContain('LEDGE_CLIMB');
-    expect(onTop).toBe(true);
-  });
-
-  it('cannot wall-run infinitely high', () => {
-    const block = solid(400, FLOOR - 300, 200, 300);
-    const c = new PlayerController(makeWorld({ solids: [floor(), block] }), 100, FLOOR);
-    let minY = FLOOR;
-    run(c, 4, (_t, cc) => { minY = Math.min(minY, cc.y); return { dir: 1, jump: cc.x > 384 && cc.x < 390 && cc.grounded }; });
-    expect(FLOOR - minY).toBeLessThan(150);
-  });
-
-  it('wall jumps away from a wall during a slide', () => {
-    const block = solid(400, 0, 40, FLOOR);
-    const c = new PlayerController(makeWorld({ solids: [floor(), block] }), 100, FLOOR);
-    const r = run(c, 4, (_t, cc) => ({ dir: 1, jump: (cc.x > 384 && cc.x < 390 && cc.grounded) || (cc.state === 'WALL_SLIDE') }));
-    expect(tricks(r.events)).toContain('wall_jump');
-  });
-
-  it('does not grab a ledge from an invalid position (too far below)', () => {
-    const block = solid(400, FLOOR - 150, 200, 150);
-    const c = new PlayerController(makeWorld({ solids: [floor(), block] }), 300, FLOOR);
-    const r = run(c, 2, (t) => ({ dir: 1, jump: tap(t, 0.6) }));
-    expect(r.states).not.toContain('LEDGE_HANG');
-  });
-
-  it('controlled drop from a roof edge into a hang', () => {
-    const roof = solid(0, 200, 300, 400);
-    const c = new PlayerController(makeWorld({ solids: [roof, floor(400)] }), 280, 200);
-    const r = run(c, 0.6, (t) => ({ dir: 0, down: tap(t, 0.1) }));
-    expect(r.states).toContain('LEDGE_HANG');
-    expect(c.facing).toBe(-1);
-  });
-});
-
-describe('roll and poles and flips', () => {
-  it('rolls under a low overhang without getting stuck', () => {
-    const over = solid(300, FLOOR - 60, 80, 40);
-    const c = new PlayerController(makeWorld({ solids: [floor(), over] }), 100, FLOOR);
-    const r = run(c, 5, (_t, cc) => ({ dir: 1, down: cc.x > 270 && cc.x < 276 }));
-    expect(r.states).toContain('ROLL');
-    expect(c.x).toBeGreaterThan(400);
-    expect(c.h).toBe(DEFAULT_MOVEMENT.bodyHeight);
-  });
-
-  it('hits its head when running into the overhang upright', () => {
-    const over = solid(300, FLOOR - 60, 80, 40);
-    const c = new PlayerController(makeWorld({ solids: [floor(), over] }), 100, FLOOR);
-    const r = run(c, 2, () => ({ dir: 1 }));
-    expect(r.states).toContain('STUMBLE');
-  });
-
-  it('grabs a pole, swings and releases forward', () => {
-    const w = makeWorld({ solids: [solid(0, FLOOR, 300, 200), solid(480, FLOOR, 300, 200)], poles: [{ id: 'p1', x: 360, y: FLOOR - 40, w: 24 }] }, 2000, 800);
-    const c = new PlayerController(w, 100, FLOOR);
-    const r = run(c, 4, (_t, cc) => {
-      const p = (cc as unknown as { pole: { phi: number; omega: number } | null }).pole;
-      return { dir: 1, jump: (cc.x > 290 && cc.x < 300 && cc.grounded) || (cc.state === 'POLE_SWING' && !!p && p.phi > 0.4 && p.omega > 0) };
-    });
-    expect(r.states).toContain('POLE_SWING');
-    expect(tricks(r.events)).toContain('pole_swing');
-    expect(c.x).toBeGreaterThan(520);
-    expect(c.y).toBe(FLOOR);
-  });
-
-  it('completes a front flip off a drop and lands perfectly', () => {
-    const w = makeWorld({ solids: [solid(0, 370, 300, 300), floor(0)] });
-    const c = new PlayerController(w, 100, 370);
-    const r = run(c, 4, (_t, cc) => ({ dir: 1, jump: cc.x > 285 && cc.x < 295 && cc.grounded, flipFront: cc.state === 'AIRBORNE' && cc.vy < 0 }));
-    expect(tricks(r.events)).toContain('front_flip');
-    expect(tricks(r.events)).toContain('perfect_landing');
-  });
-
-  it('flip interrupted by landing is a major mistake', () => {
-    const w = makeWorld({ solids: [floor()] });
-    const c = new PlayerController(w, 100, FLOOR);
-    c.cfg.flipDuration = 2; // impossible to complete
-    const r = run(c, 2, (t, cc) => ({ dir: 1, jump: tap(t, 0.3), flipFront: cc.state === 'AIRBORNE' }));
-    expect(r.events.some((e) => e.kind === 'mistake' && e.severity === 'major')).toBe(true);
+  it('defaults are the measured scale (runner 37 px ↔ 55 px)', () => {
+    expect(DEFAULT_MOVEMENT.runSpeed).toBeCloseTo(90 * K, 0);
   });
 });

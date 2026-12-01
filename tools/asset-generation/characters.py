@@ -294,155 +294,143 @@ FALL = P(ry=0, torso=6, head=6, tF=30, kF=45, tB=-5, kB=60, aF=110, eF=40, aB=13
 LAND = P(ry=6, torso=35, head=-14, tF=70, kF=110, tB=30, kB=95, aF=40, eF=40, aB=20, eB=40, hair=-20)
 
 
+# Poses observed on the reference contact sheets (drawn from scratch, not traced):
+# rising jump = knees up, fists forward near the face; floating fall = one knee up,
+# arms forward; hard landing = on hands and knees; tiger vault = a straight
+# superman dive into a forward roll.
+JUMP_RISE = P(ry=-3, torso=6, head=-6, tF=85, kF=95, tB=20, kB=80, aF=60, eF=110, aB=40, eB=120, hair=40)
+JUMP_FLOAT = P(ry=-2, torso=4, head=-2, tF=70, kF=95, tB=-10, kB=70, aF=70, eF=100, aB=50, eB=110, hair=60)
+HANDS_DOWN = P(ry=8, torso=75, head=-50, tF=100, kF=150, tB=85, kB=150, aF=-5, eF=0, aB=5, eB=0, hair=20)
+DIVE = P(ry=-4, torso=85, head=-60, tF=-5, kF=5, tB=-15, kB=10, aF=175, eF=0, aB=170, eB=5, hair=70)
+
+
 def anim_defs() -> dict[str, dict]:
     A: dict[str, dict] = {}
 
     def add(name: str, poses: list[Pose], fps: float, loop: bool, origin=ORIGIN, pin=None, pins=None):
         A[name] = {'poses': poses, 'fps': fps, 'loop': loop, 'origin': origin, 'pin': pin, 'pins': pins}
 
-    add('idle', [P(ry=0.6 * math.sin(i / 8 * 2 * math.pi), torso=3 + math.sin(i / 8 * 2 * math.pi),
-                   aF=-6 + 3 * math.sin(i / 8 * 2 * math.pi), aB=10 - 3 * math.sin(i / 8 * 2 * math.pi), hair=5 * math.sin(i / 8 * 2 * math.pi))
-                 for i in range(8)], 6, True)
-    add('start_run', keys([(0, STAND), (0.5, P(ry=2, torso=24, tF=30, kF=40, tB=-20, kB=30, aF=-30, eF=80, aB=30, eB=80)),
-                           (1, run_pose(0.0))], 6), 14, False)
-    add('run', cycle(lambda t: run_pose(t), 16), 22, True)
-    add('sprint', cycle(lambda t: run_pose(t, True), 16), 26, True)
-    SKID = P(ry=3, torso=-14, head=8, tF=45, kF=8, tB=10, kB=60, aF=40, eF=40, aB=70, eB=50, hair=-30)
-    add('decelerate', keys([(0, run_pose(0.25)), (0.5, SKID), (1, SKID)], 6), 12, False)
-    add('turn', keys([(0, SKID), (0.4, P(ry=3, torso=-20, head=10, tF=50, kF=10, tB=5, kB=55, aF=90, eF=30, aB=100, eB=30, hair=-40)),
-                      (0.75, P(ry=3, torso=0, tF=10, kF=30, tB=10, kB=30, aF=20, eF=40, aB=20, eB=40)),
-                      (1, P(ry=1, torso=14, tF=-20, kF=30, tB=30, kB=50, aF=40, eF=80, aB=-40, eB=80))], 8), 16, False)
-    add('jump_start', keys([(0, run_pose(0.5)), (0.5, CROUCH), (1, P(ry=-2, torso=12, head=-8, tF=40, kF=30, tB=-20, kB=10, aF=140, eF=30, aB=-40, eB=30, hair=30))], 6), 20, False)
-    add('airborne', keys([(0, AIR_UP), (0.5, P(ry=-1, torso=10, head=-4, tF=75, kF=85, tB=-20, kB=65, aF=160, eF=25, aB=-30, eB=40, hair=55)), (1, AIR_UP)], 6), 7, True)
-    add('fall', keys([(0, FALL), (0.5, P(ry=0, torso=4, head=8, tF=40, kF=55, tB=0, kB=70, aF=125, eF=50, aB=115, eB=40, hair=80)), (1, FALL)], 6), 8, True)
-    add('land_soft', keys([(0, FALL), (0.35, P(ry=3, torso=22, head=-6, tF=45, kF=70, tB=10, kB=60, aF=30, eF=50, aB=10, eB=50)), (1, run_pose(0.0))], 6), 22, False)
-    add('land_hard', keys([(0, FALL), (0.3, LAND), (0.7, LAND), (1, P(ry=2, torso=20, tF=30, kF=50, tB=0, kB=40, aF=10, eF=40, aB=0, eB=40))], 8), 12, False)
-
-    # Roll: crouch -> tucked rotation through 360 -> stand into run
-    def rotate_seq(n: int, start: Pose, tuck: Pose, end: Pose, turn: float, tuck_in: float = 0.18, open_out: float = 0.2, extra=None) -> list[Pose]:
-        """Smooth rotation: ease into the tuck while rotation starts slowly, rotate fastest
-        mid-move, open out while the last degrees finish (no 45-degree jumps)."""
+    def rotate_seq(n: int, start: Pose, tuck: Pose, end: Pose, turn: float, tuck_in: float = 0.18, open_out: float = 0.2, rot0: float = 0, extra=None) -> list[Pose]:
         out = []
         for i in range(n):
             u = i / (n - 1)
-            ang = turn * (0.5 - 0.5 * math.cos(math.pi * u))  # ease-in-out rotation
+            ang = rot0 + turn * (0.5 - 0.5 * math.cos(math.pi * u))
             if u < tuck_in:
                 pose = lerp_pose(start, tuck, smooth(u / tuck_in))
             elif u > 1 - open_out:
                 pose = lerp_pose(tuck, end, smooth((u - (1 - open_out)) / open_out))
             else:
                 pose = tuck
-            k = replace(pose, rot=ang if u < 1 else 0)
+            k = replace(pose, rot=(ang % 360) if u < 1 else 0)
             if extra:
                 k = extra(k, u)
             out.append(k)
         return out
 
+    wave = lambda i, n: math.sin(i / n * 2 * math.pi)  # noqa: E731
+    add('idle', [P(ry=0.6 * wave(i, 8), torso=3 + wave(i, 8), aF=-6 + 3 * wave(i, 8), aB=10 - 3 * wave(i, 8), hair=5 * wave(i, 8)) for i in range(8)], 6, True)
+    add('run', cycle(lambda t: run_pose(t), 16), 24, True)
+    SKID = P(ry=3, torso=-14, head=8, tF=45, kF=8, tB=10, kB=60, aF=40, eF=40, aB=70, eB=50, hair=-30)
+    add('decelerate', keys([(0, run_pose(0.25)), (0.5, SKID), (1, STAND)], 8), 12, False)
+    # ground turn (~0.35 s skid + pivot; acceleration afterwards is the run cycle)
+    add('turn', keys([(0, run_pose(0.1)), (0.3, SKID), (0.6, P(ry=3, torso=-6, head=10, tF=20, kF=30, tB=10, kB=40, aF=80, eF=40, aB=90, eB=40, hair=-40)),
+                      (0.85, P(ry=1, torso=4, tF=4, kF=20, tB=-4, kB=20, aF=20, eF=50, aB=20, eB=50)),
+                      (1, P(ry=1, torso=12, tF=-20, kF=30, tB=30, kB=50, aF=40, eF=80, aB=-40, eB=80))], 10), 16, False)
+    # bump at a wall: hands on the wall, a step back, then the turn animation takes over
+    add('wall_contact', keys([(0, run_pose(0.0)), (0.2, P(ry=1, torso=20, head=-10, tF=30, kF=30, tB=-20, kB=30, aF=95, eF=10, aB=85, eB=20, hair=-30)),
+                              (0.6, P(ry=2, torso=10, head=-4, tF=20, kF=30, tB=-10, kB=30, aF=80, eF=30, aB=70, eB=40)), (1, STAND)], 8), 12, False)
+    # take-off: 0.18 s crouch then spring
+    add('jump_start', keys([(0, run_pose(0.5)), (0.55, P(ry=5, torso=26, head=-10, tF=60, kF=100, tB=30, kB=90, aF=-50, eF=50, aB=-40, eB=50)),
+                            (1, P(ry=-1, torso=10, head=-8, tF=40, kF=40, tB=-15, kB=20, aF=40, eF=110, aB=20, eB=110, hair=30))], 7), 30, False)
+    # rising part of the jump: progress = how far up the arc
+    add('airborne', keys([(0, P(ry=-1, torso=10, head=-8, tF=40, kF=40, tB=-15, kB=20, aF=40, eF=110, aB=20, eB=110, hair=30)), (0.6, JUMP_RISE), (1, JUMP_FLOAT)], 8), 8, False)
+    add('fall', [lerp_pose(JUMP_FLOAT, replace(JUMP_FLOAT, tF=60, kF=85, tB=-5, kB=75, aF=78, ry=-1.5), 0.5 - 0.5 * math.cos(i / 6 * 2 * math.pi)) for i in range(6)], 5, True)
+    add('land_soft', keys([(0, JUMP_FLOAT), (0.35, P(ry=6, torso=30, head=-10, tF=70, kF=110, tB=30, kB=95, aF=30, eF=60, aB=10, eB=60)),
+                           (0.7, P(ry=3, torso=20, tF=45, kF=60, tB=10, kB=60, aF=-10, eF=70, aB=20, eB=70)), (1, run_pose(0.0))], 8), 24, False)
+    add('land_hard', keys([(0, JUMP_FLOAT), (0.25, HANDS_DOWN), (0.75, replace(HANDS_DOWN, ry=9, head=-45)), (1, HANDS_DOWN)], 8), 12, False)
+    add('get_up', keys([(0, HANDS_DOWN), (0.4, P(ry=8, torso=50, head=-25, tF=80, kF=120, tB=40, kB=110, aF=20, eF=30, aB=10, eB=30)),
+                        (0.75, P(ry=3, torso=25, tF=40, kF=60, tB=10, kB=50, aF=-10, eF=60, aB=20, eB=60)), (1, run_pose(0.0))], 10), 12, False)
     ROLL_TUCK = replace(TUCK, ry=8)
-    roll = rotate_seq(16, lerp_pose(STAND, CROUCH, 0.6), ROLL_TUCK,
-                      P(ry=3, torso=25, head=-8, tF=50, kF=80, tB=20, kB=90, aF=-30, eF=60, aB=-20, eB=60), 360,
-                      extra=lambda k, u: replace(k, ry=k.ry + 1.5 * math.sin(u * math.pi)))
+    roll = [lerp_pose(run_pose(0.5), CROUCH, 0.5), CROUCH]
+    roll += rotate_seq(14, CROUCH, ROLL_TUCK, P(ry=3, torso=25, head=-8, tF=50, kF=80, tB=20, kB=90, aF=-30, eF=60, aB=-20, eB=60), 360,
+                       extra=lambda k, u: replace(k, ry=k.ry + 1.5 * math.sin(u * math.pi)))
     roll.append(run_pose(0.0))
-    add('roll', roll, 22, False)
-
-    # Speed vault (low): plant near hand, swing legs over sideways
-    add('vault_low', keys([
-        (0, run_pose(0.5)),
-        (0.2, P(ry=-2, torso=30, head=-10, tF=40, kF=60, tB=-10, kB=50, aF=40, eF=0, aB=60, eB=20)),
-        (0.45, P(ry=-7, torso=-25, head=10, tF=95, kF=30, tB=80, kB=40, aF=15, eF=-5, aB=-60, eB=30, hair=40)),
-        (0.7, P(ry=-5, torso=-10, head=5, tF=80, kF=20, tB=60, kB=50, aF=-30, eF=20, aB=-90, eB=30, hair=50)),
-        (0.88, P(ry=1, torso=15, tF=30, kF=40, tB=-10, kB=60, aF=-20, eF=60, aB=40, eB=60)),
-        (1, run_pose(0.0))], 14), 20, False)
-    # High vault (dash / step vault): hands push, knees drive through
-    add('vault_high', keys([
-        (0, run_pose(0.5)),
-        (0.2, P(ry=-4, torso=35, head=-10, tF=80, kF=90, tB=-20, kB=40, aF=70, eF=-10, aB=60, eB=0)),
-        (0.45, P(ry=-10, torso=40, head=-6, tF=110, kF=130, tB=95, kB=120, aF=20, eF=-10, aB=15, eB=-10, hair=50)),
-        (0.7, P(ry=-8, torso=10, head=0, tF=95, kF=40, tB=80, kB=60, aF=-40, eF=20, aB=-50, eB=20, hair=60)),
-        (0.88, P(ry=0, torso=18, tF=40, kF=40, tB=0, kB=60, aF=20, eF=60, aB=-10, eB=60)),
-        (1, run_pose(0.0))], 14), 18, False)
-    # Monkey vault (kong): dive, two-handed plant, tuck knees between arms, extend
-    add('monkey_vault', keys([
-        (0, run_pose(0.5)),
-        (0.15, P(ry=-2, torso=45, head=-20, tF=30, kF=30, tB=-30, kB=20, aF=110, eF=0, aB=100, eB=0, hair=40)),
-        (0.35, P(ry=-8, torso=75, head=-35, tF=50, kF=40, tB=-10, kB=30, aF=60, eF=-5, aB=55, eB=-5, hair=60)),
-        (0.55, P(ry=-10, torso=60, head=-30, tF=120, kF=140, tB=115, kB=140, aF=10, eF=-5, aB=5, eB=-5, hair=70)),
-        (0.75, P(ry=-6, torso=15, head=-6, tF=95, kF=30, tB=85, kB=40, aF=-40, eF=20, aB=-50, eB=20, hair=60)),
-        (0.9, P(ry=1, torso=20, tF=45, kF=50, tB=5, kB=60, aF=10, eF=60, aB=-10, eB=60)),
-        (1, run_pose(0.0))], 16), 18, False)
-
+    add('roll', roll, 24, False)
+    # tiger vault: lean, superman dive (rotating forward to hands-down), then the dive roll
+    add('tiger_start', keys([(0, run_pose(0.25)), (0.5, P(ry=1, torso=30, head=-15, tF=50, kF=60, tB=-30, kB=40, aF=-60, eF=30, aB=-70, eB=30, hair=30)),
+                             (1, P(ry=2, torso=45, head=-25, tF=60, kF=90, tB=10, kB=70, aF=-80, eF=10, aB=-90, eB=10, hair=40))], 7), 20, False)
+    dive = keys([(0, P(ry=-2, torso=55, head=-35, tF=20, kF=30, tB=-30, kB=20, aF=140, eF=10, aB=130, eB=10, hair=60)), (0.4, DIVE),
+                 (0.75, replace(DIVE, rot=40, aF=160, aB=155)), (1, replace(DIVE, rot=85, tF=20, kF=60, tB=0, kB=60, aF=180, aB=175))], 12)
+    add('tiger_dive', dive, 20, False)
+    add('dive_roll', rotate_seq(12, replace(DIVE, rot=85, tF=20, kF=60, tB=0, kB=60), ROLL_TUCK, run_pose(0.0), 275, tuck_in=0.25, open_out=0.3, rot0=85,
+                                extra=lambda k, u: replace(k, ry=k.ry + 2 * math.sin(u * math.pi))), 24, False)
+    add('dash_vault', keys([(0, run_pose(0.5)), (0.3, P(ry=-4, torso=35, head=-15, tF=95, kF=20, tB=-50, kB=20, aF=120, eF=10, aB=-40, eB=30, hair=60)),
+                            (0.7, P(ry=-3, torso=25, head=-10, tF=80, kF=30, tB=-30, kB=50, aF=100, eF=20, aB=60, eB=30, hair=70)), (1, JUMP_FLOAT)], 10), 18, False)
+    add('monkey_vault', keys([(0, JUMP_RISE), (0.25, P(ry=-6, torso=70, head=-30, tF=50, kF=40, tB=-10, kB=30, aF=30, eF=-5, aB=25, eB=-5, hair=60)),
+                              (0.55, P(ry=-10, torso=60, head=-30, tF=120, kF=140, tB=115, kB=140, aF=0, eF=-5, aB=-5, eB=-5, hair=70)),
+                              (0.8, P(ry=-6, torso=15, head=-6, tF=95, kF=30, tB=85, kB=40, aF=-40, eF=20, aB=-50, eB=20, hair=60)), (1, JUMP_FLOAT)], 14), 18, False)
+    add('spider_vault', keys([(0, DIVE), (0.3, P(ry=-8, torso=75, head=-35, tF=60, kF=30, tB=-40, kB=20, aF=20, eF=-5, aB=15, eB=-5, hair=60)),
+                              (0.6, P(ry=-10, torso=40, head=-20, tF=120, kF=60, tB=-60, kB=40, aF=-30, eF=10, aB=-40, eB=10, hair=70)), (1, JUMP_FLOAT)], 12), 18, False)
+    # flips: arms up at take-off, eased rotation (no 45-degree jumps), open out at the end
+    FLIP_START = P(ry=-3, torso=4, head=-10, tF=40, kF=40, tB=10, kB=30, aF=172, eF=0, aB=168, eB=5, hair=50)
     FLIP_END = P(ry=0, torso=10, tF=40, kF=40, tB=10, kB=40, aF=120, eF=30, aB=110, eB=30, hair=60)
-    flip = rotate_seq(18, AIR_UP, replace(TUCK, ry=-1, hair=60), FLIP_END, 360)
-    add('front_flip', flip, 20, False)
-    BFLIP_START = P(ry=-2, torso=-10, head=-20, tF=20, kF=30, tB=-5, kB=40, aF=170, eF=10, aB=165, eB=10, hair=40)
-    bflip = rotate_seq(18, BFLIP_START, replace(TUCK, torso=40, ry=-1, aF=40, aB=30, hair=60),
-                       P(ry=0, torso=0, tF=30, kF=30, tB=0, kB=40, aF=110, eF=30, aB=130, eB=30, hair=60), -360)
-    add('back_flip', bflip, 20, False)
+    add('front_flip', rotate_seq(18, FLIP_START, replace(TUCK, ry=-1, tF=100, kF=120, tB=90, kB=120, hair=60), FLIP_END, 360), 20, False)
+    add('back_flip', rotate_seq(18, P(ry=-2, torso=-10, head=-20, tF=20, kF=30, tB=-5, kB=40, aF=170, eF=10, aB=165, eB=10, hair=40),
+                                replace(TUCK, torso=40, ry=-1, aF=40, aB=30, hair=60),
+                                P(ry=0, torso=0, tF=30, kF=30, tB=0, kB=40, aF=110, eF=30, aB=130, eB=30, hair=60), -360), 20, False)
+    add('crash', keys([(0, P(ry=-2, torso=-20, head=20, tF=20, kF=20, tB=-10, kB=30, aF=150, eF=20, aB=120, eB=40, hair=80)),
+                       (0.5, P(ry=0, torso=-35, head=30, tF=40, kF=30, tB=10, kB=40, aF=100, eF=60, aB=140, eB=30, hair=90)),
+                       (1, P(ry=2, torso=-45, head=30, tF=60, kF=60, tB=30, kB=60, aF=60, eF=60, aB=160, eB=30, hair=90))], 8), 12, False)
 
-    # Wall run: running up the wall (wall on +x side)
     def wallrun(t: float) -> Pose:
         a = 2 * math.pi * t
-        s = math.sin(a)
-        return P(ry=-1, torso=12, head=-25, tF=95 + 30 * s, kF=95 - 40 * s, tB=95 - 30 * s, kB=95 + 40 * s,
-                 aF=150 - 30 * s, eF=20, aB=150 + 30 * s, eB=20, hair=-60)
-    add('wall_run', cycle(wallrun, 10), 16, True)
+        s_ = math.sin(a)
+        return P(ry=-1, torso=12, head=-25, tF=95 + 30 * s_, kF=95 - 40 * s_, tB=95 - 30 * s_, kB=95 + 40 * s_,
+                 aF=150 - 30 * s_, eF=20, aB=150 + 30 * s_, eB=20, hair=-60)
+    add('wall_climb', cycle(wallrun, 10), 16, True)
     WSLIDE = P(ry=-2, torso=10, head=-15, tF=80, kF=110, tB=40, kB=70, aF=160, eF=10, aB=120, eB=40, hair=-70)
-    add('wall_contact', keys([(0, run_pose(0.0)), (1, WSLIDE)], 5), 18, False)
     add('wall_slide', [WSLIDE, replace(WSLIDE, ry=-1.5, hair=-75), replace(WSLIDE, ry=-2.5, hair=-65)], 8, True)
-    # wall jump (played after facing flips: pushing away from the wall now behind)
+    # climbing over a wall met high: run up, hands on top, knee over, stand on the roof
+    add('climb_over', keys([(0, wallrun(0.0)), (0.3, wallrun(0.5)), (0.55, P(ry=-4, torso=40, head=-15, tF=110, kF=130, tB=60, kB=110, aF=150, eF=-40, aB=140, eB=-40, hair=-30)),
+                            (0.8, P(ry=2, torso=45, head=-10, tF=100, kF=130, tB=20, kB=60, aF=10, eF=20, aB=0, eB=20, hair=0)), (1, run_pose(0.0))], 14), 16, False)
     add('wall_jump', keys([
         (0, P(ry=3, torso=-20, head=10, tF=-40, kF=60, tB=-60, kB=80, aF=-60, eF=30, aB=-80, eB=20, hair=-30)),
-        (0.4, P(ry=0, torso=10, head=-10, tF=-30, kF=10, tB=-50, kB=20, aF=150, eF=10, aB=140, eB=20, hair=30)),
-        (1, AIR_UP)], 8), 18, False)
+        (0.35, P(ry=0, torso=10, head=-10, tF=-30, kF=10, tB=-50, kB=20, aF=120, eF=30, aB=110, eB=40, hair=30)),
+        (1, JUMP_RISE)], 8), 18, False)
 
-    # Ledge animations: origin is the ledge corner, hands pinned to it.
+    # ledges: origin is the ledge corner, hands pinned to it; knees up against the wall like the reference
     LEDGE_ORIGIN = (40, 58)
     hand = (LEDGE_ORIGIN[0] + 1, LEDGE_ORIGIN[1] - 1)
-    HANG = P(torso=-4, head=-12, tF=20, kF=40, tB=8, kB=30, aF=178, eF=0, aB=172, eB=6, hair=-80)
-    add('ledge_grab', keys([(0, FALL), (0.5, P(torso=6, head=-15, tF=40, kF=70, tB=20, kB=60, aF=175, eF=0, aB=170, eB=10, hair=-50)), (1, HANG)], 6), 18, False,
+    HANG = P(torso=-4, head=-12, tF=55, kF=100, tB=40, kB=95, aF=178, eF=0, aB=172, eB=6, hair=-80)
+    add('ledge_grab', keys([(0, JUMP_FLOAT), (0.5, P(torso=6, head=-15, tF=60, kF=90, tB=30, kB=80, aF=175, eF=0, aB=170, eB=10, hair=-50)), (1, HANG)], 6), 18, False,
         origin=LEDGE_ORIGIN, pin=('handF', hand))
-    add('ledge_hang', [replace(HANG, tF=20 + 6 * math.sin(i / 4 * 2 * math.pi), tB=8 - 6 * math.sin(i / 4 * 2 * math.pi), hair=-80 + 5 * i) for i in range(4)], 5, True,
+    add('ledge_hang', [replace(HANG, tF=55 + 4 * wave(i, 6), tB=40 - 4 * wave(i, 6), hair=-80 + 4 * i) for i in range(6)], 5, True,
         origin=LEDGE_ORIGIN, pin=('handF', hand))
     climb_pinned = keys([
         (0, HANG),
-        (0.25, P(torso=10, head=-10, tF=40, kF=60, tB=10, kB=50, aF=200, eF=-80, aB=195, eB=-75, hair=-60)),
-        (0.5, P(torso=25, head=-5, tF=30, kF=40, tB=10, kB=30, aF=-40, eF=-120, aB=-45, eB=-115, hair=-30)),
+        (0.25, P(torso=10, head=-10, tF=60, kF=90, tB=30, kB=70, aF=200, eF=-80, aB=195, eB=-75, hair=-60)),
+        (0.5, P(torso=25, head=-5, tF=50, kF=60, tB=20, kB=40, aF=-40, eF=-120, aB=-45, eB=-115, hair=-30)),
         (0.75, P(torso=50, head=-10, tF=110, kF=140, tB=0, kB=30, aF=-5, eF=0, aB=-10, eB=0, hair=0)),
-        (1, P(torso=55, head=-15, tF=120, kF=150, tB=90, kB=130, aF=-10, eF=10, aB=-15, eB=10, hair=10))], 13)
+        (1, P(torso=55, head=-15, tF=120, kF=150, tB=90, kB=130, aF=-10, eF=10, aB=-15, eB=10, hair=10))], 15)
     standup = keys([(0, P(ry=6, torso=40, head=-10, tF=90, kF=120, tB=60, kB=110, aF=10, eF=40, aB=0, eB=40)),
                     (0.6, P(ry=2, torso=20, tF=40, kF=50, tB=10, kB=40, aF=-20, eF=60, aB=20, eB=60)),
-                    (1, run_pose(0.0))], 5)
-    pins = [('handF', hand)] * len(climb_pinned) + [None] * len(standup)
-    # stand-up frames: feet on top of the ledge, a little inside
-    add('ledge_climb', climb_pinned + standup, 20, False, origin=LEDGE_ORIGIN, pins=pins)
+                    (1, run_pose(0.0))], 7)
+    add('ledge_climb', climb_pinned + standup, 20, False, origin=LEDGE_ORIGIN, pins=[('handF', hand)] * len(climb_pinned) + [None] * len(standup))
 
-    # Pole swing: origin is the pole anchor; 16 orientations (frame i = angle i*22.5deg forward)
-    POLE_ORIGIN = (32, 48)
-    swing = []
-    for i in range(16):
-        ang = i * 22.5
-        pike = 25 * math.sin(math.radians(ang))
-        swing.append(P(torso=-ang if ang <= 180 else 360 - ang, rot=0, head=-5, tF=10 + pike, kF=15 + abs(pike), tB=0 + pike, kB=20,
-                       aF=180, eF=0, aB=180, eB=0, hair=-60))
-    # rotate whole body around the hands: emulate by rot on hanging pose
-    NPOLE = 24
-    swing = [replace(P(torso=0, head=-5, tF=12 + 25 * math.sin(math.radians(i * 360 / NPOLE)), kF=12 + 20 * abs(math.sin(math.radians(i * 360 / NPOLE))),
-                       tB=4 + 25 * math.sin(math.radians(i * 360 / NPOLE)), kB=24, aF=180, eF=0, aB=178, eB=2, hair=-90), rot=-i * 360 / NPOLE) for i in range(NPOLE)]
-    add('pole_swing', swing, 0, True, origin=POLE_ORIGIN, pin=('handF', POLE_ORIGIN))
-    add('pole_grab', keys([(0, FALL), (1, P(torso=0, tF=30, kF=40, tB=10, kB=40, aF=180, eF=0, aB=178, eB=2, hair=-60))], 6), 18, False,
-        origin=POLE_ORIGIN, pin=('handF', POLE_ORIGIN))
-
-    add('rail_balance', [P(ry=-0.5 * math.sin(i / 6 * math.pi * 2), torso=6 + 3 * math.sin(i / 6 * 2 * math.pi), head=-4,
-                           tF=18 * math.sin(i / 6 * 2 * math.pi), kF=20, tB=-18 * math.sin(i / 6 * 2 * math.pi), kB=25,
-                           aF=90 + 15 * math.sin(i / 6 * 2 * math.pi), eF=10, aB=-90 - 15 * math.sin(i / 6 * 2 * math.pi), eB=-10, hair=20) for i in range(6)], 9, True)
-    add('drop_down', keys([(0, STAND), (0.5, CROUCH), (1, FALL)], 6), 14, False)
+    # vertical lamp post: hug and slide; spin = swing round the post with the body flung out
+    POLE_HUG = P(ry=-4, torso=8, head=-10, tF=60, kF=100, tB=40, kB=100, aF=120, eF=-60, aB=100, eB=-50, hair=-60)
+    add('pole_slide', [POLE_HUG, replace(POLE_HUG, ry=-3.5, hair=-65), replace(POLE_HUG, ry=-4.5, hair=-55)], 8, True)
+    add('pole_spin', keys([(0, POLE_HUG), (0.3, P(ry=-6, torso=-40, head=-10, tF=-60, kF=20, tB=-80, kB=10, aF=80, eF=0, aB=70, eB=0, hair=-90)),
+                           (0.6, P(ry=-8, torso=-75, head=-5, tF=-95, kF=10, tB=-100, kB=10, aF=60, eF=0, aB=50, eB=0, hair=-100)),
+                           (1, JUMP_RISE)], 10), 20, False)
+    add('rail_balance', [P(ry=-0.5 * wave(i, 6), torso=6 + 3 * wave(i, 6), head=-4, tF=18 * wave(i, 6), kF=20, tB=-18 * wave(i, 6), kB=25,
+                           aF=90 + 15 * wave(i, 6), eF=10, aB=-90 - 15 * wave(i, 6), eB=-10, hair=20) for i in range(6)], 9, True)
     add('stumble', keys([
         (0, run_pose(0.5)),
         (0.25, P(ry=1, torso=45, head=-25, tF=-30, kF=60, tB=60, kB=20, aF=100, eF=20, aB=70, eB=20, hair=70)),
-        (0.55, P(ry=4, torso=60, head=-30, tF=50, kF=90, tB=-40, kB=70, aF=60, eF=10, aB=40, eB=10, hair=80)),
-        (0.8, P(ry=6, torso=50, head=-20, tF=70, kF=110, tB=20, kB=100, aF=10, eF=20, aB=0, eB=20, hair=30)),
+        (0.55, HANDS_DOWN),
         (1, CROUCH)], 10), 14, False)
-    add('recovery', keys([(0, CROUCH), (0.5, P(ry=3, torso=20, tF=40, kF=60, tB=10, kB=50, aF=-20, eF=40, aB=10, eB=40)), (1, STAND)], 8), 14, False)
+    add('recovery', keys([(0, CROUCH), (0.5, P(ry=3, torso=20, tF=40, kF=60, tB=10, kB=50, aF=-20, eF=40, aB=10, eB=40)), (1, run_pose(0.0))], 8), 14, False)
     add('victory', keys([(0, STAND), (0.4, P(ry=-1, torso=-5, head=-15, aF=170, eF=-20, aB=-20, eB=60)),
                          (0.7, P(ry=-2, torso=-6, head=-18, aF=175, eF=-10, aB=-10, eB=70, hair=20)), (1, P(ry=-1, torso=-5, head=-15, aF=170, eF=-20, aB=-20, eB=60))], 6), 10, False)
     return A

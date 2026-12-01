@@ -4,7 +4,7 @@ import type { RawInput } from '../input/InputManager';
 import type { MovementConfig } from '../config/movement';
 import { txt } from '../ui/widgets';
 
-const TUNABLE: (keyof MovementConfig)[] = ['runSpeed', 'sprintSpeed', 'groundAccel', 'gravity', 'jumpVelocity', 'airControl', 'wallRunVelocity', 'wallRunDuration', 'poleReleaseBoost', 'flipDuration', 'hardLandingSpeed', 'vaultReach'];
+const TUNABLE: (keyof MovementConfig)[] = ['runSpeed', 'runAccel', 'jumpDelay', 'jumpVelocity', 'gravityUp', 'gravityDown', 'flipWindow', 'flipDuration', 'hardLandingSpeed', 'climbOverReach', 'grabReach', 'tigerVelocityX'];
 
 /**
  * Developer overlay (dev builds or ?dev): hitboxes, ledge/obstacle probes,
@@ -92,7 +92,7 @@ export class DebugOverlay {
     // hand probe & look-ahead
     g.lineStyle(1, 0x8ece6a, 0.8);
     g.strokeRect(c.x + c.facing * c.hw - 1, c.y - c.cfg.bodyHeight - 10, 8 * c.facing, 24);
-    g.lineBetween(c.x, c.y - 4, c.x + c.facing * (c.cfg.vaultReach + c.speed * 0.06), c.y - 4);
+    g.lineBetween(c.x, c.y - 4, c.x + c.facing * c.cfg.fastTurnRange, c.y - 4);
     for (const z of this.s.level.zones) { g.lineStyle(1, 0x9b5de5, 0.5); g.strokeRect(z.x, z.y, z.w, z.h); }
     if (this.s.rival) {
       g.lineStyle(1, 0xff00ff, 0.6);

@@ -1,5 +1,5 @@
-export type VKey = 'left' | 'right' | 'up' | 'down' | 'action' | 'interact' | 'sprint' | 'pause' | 'restart' | 'confirm' | 'back' | 'debug';
-export const VKEYS: VKey[] = ['left', 'right', 'up', 'down', 'action', 'interact', 'sprint', 'pause', 'restart', 'confirm', 'back', 'debug'];
+export type VKey = 'left' | 'right' | 'up' | 'down' | 'action' | 'interact' | 'back2' | 'sprint' | 'pause' | 'restart' | 'confirm' | 'back' | 'debug';
+export const VKEYS: VKey[] = ['left', 'right', 'up', 'down', 'action', 'interact', 'back2', 'sprint', 'pause', 'restart', 'confirm', 'back', 'debug'];
 
 export interface RawInput {
   held: Record<VKey, boolean>;
@@ -9,10 +9,11 @@ export interface RawInput {
 export type ControlScheme = 'classic' | 'modern';
 
 const KEYMAP: Record<string, VKey[]> = {
-  ArrowLeft: ['left'], KeyA: ['left'],
-  ArrowRight: ['right'], KeyD: ['right'],
-  ArrowUp: ['up'], KeyW: ['up'],
-  ArrowDown: ['down'], KeyS: ['down'],
+  ArrowLeft: ['left'], KeyA: ['left'], Numpad4: ['left'], Digit4: ['left'],
+  ArrowRight: ['right'], KeyD: ['right'], Numpad6: ['right'], Digit6: ['right'],
+  ArrowUp: ['up'], KeyW: ['up'], Numpad8: ['up'], Digit2: ['up'],
+  ArrowDown: ['down'], KeyS: ['down'], Numpad2: ['down'], Digit8: ['down'],
+  KeyQ: ['back2'],
   Space: ['action'],
   KeyE: ['interact'],
   ShiftLeft: ['sprint'], ShiftRight: ['sprint'],

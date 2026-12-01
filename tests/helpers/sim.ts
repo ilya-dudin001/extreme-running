@@ -9,14 +9,13 @@ export function solid(x: number, y: number, w: number, h: number, extra: Partial
   return { id: `s${n++}`, x, y, w, h, kind: 'building', style: 'concrete', ...extra };
 }
 
-export function makeWorld(parts: Partial<Pick<LevelData, 'solids' | 'oneWays' | 'poles' | 'kills'>>, width = 2000, height = 600): World {
+export function makeWorld(parts: Partial<Pick<LevelData, 'solids' | 'oneWays' | 'poles' | 'kills'>>, width = 4000, height = 600): World {
   return new World({ solids: parts.solids ?? [], oneWays: parts.oneWays ?? [], poles: parts.poles ?? [], kills: parts.kills ?? [], width, height });
 }
 
-/** Scripted input: function of time returning a partial intent. */
 export type Script = (t: number, c: PlayerController) => Partial<Intent>;
 
-export function run(c: PlayerController, seconds: number, script: Script = () => ({ dir: 1 })): { events: SimEvent[]; states: string[] } {
+export function run(c: PlayerController, seconds: number, script: Script = (_t, cc) => ({ dir: cc.facing }), onStep?: (t: number, c: PlayerController) => void): { events: SimEvent[]; states: string[] } {
   const events: SimEvent[] = [];
   const states: string[] = [];
   const steps = Math.round(seconds / SIM_DT);
@@ -26,6 +25,7 @@ export function run(c: PlayerController, seconds: number, script: Script = () =>
     c.step(SIM_DT, it);
     events.push(...c.drainEvents());
     if (states[states.length - 1] !== c.state) states.push(c.state);
+    onStep?.(t, c);
   }
   return { events, states };
 }

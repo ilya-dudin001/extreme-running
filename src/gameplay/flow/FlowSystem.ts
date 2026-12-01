@@ -48,7 +48,7 @@ export class FlowSystem {
     this.timeSinceTrick += dt;
     if (!moving || speed < 30) this.idleTime += dt;
     else this.idleTime = 0;
-    if (speed >= 150) this.addEnergy(this.cfg.speedGainPerSecond * dt);
+    if (speed >= 55) this.addEnergy(this.cfg.speedGainPerSecond * dt);
     if (this.idleTime > this.cfg.idleGrace) this.addEnergy(-this.cfg.idleDrainPerSecond * dt);
     if (this.timeSinceTrick > this.cfg.comboWindow && this.comboCount > 0) this.endCombo();
   }
@@ -95,7 +95,10 @@ export class FlowSystem {
   registerMistake(severity: 'minor' | 'major', reason: string): MistakeResult {
     let comboBroken = false;
     if (severity === 'minor') {
-      this.addEnergy(-this.cfg.minorPenalty);
+      // as in the original: a stumble or bad landing empties the FLOW bar and ends the chain
+      this.energy = 0;
+      comboBroken = this.comboCount > 0;
+      this.endCombo();
     } else {
       this.multiplier = Math.max(1, this.multiplier - this.cfg.majorMultiplierLoss);
       this.energy = 0;

@@ -5,7 +5,7 @@ import { PlayerController } from '../gameplay/movement/PlayerController';
 import { emptyIntent, type SimEvent, type TrickId } from '../gameplay/movement/types';
 import { World } from '../gameplay/world/World';
 import { FlowSystem } from '../gameplay/flow/FlowSystem';
-import { MissionRuntime, type MissionEvent, type MissionResult } from '../gameplay/missions/MissionRuntime';
+import { MissionRuntime, trickMatches, type MissionEvent, type MissionResult } from '../gameplay/missions/MissionRuntime';
 import { BotBrain } from '../gameplay/ai/BotBrain';
 import { CameraRig } from '../gameplay/camera/CameraRig';
 import { GhostPlayer, GhostRecorder, decodeGhost, encodeGhost } from '../gameplay/replay/Ghost';
@@ -252,9 +252,9 @@ export class GameScene extends Phaser.Scene {
     const dx = Math.abs(c.x - this.lastX);
     this.lastX = c.x;
     if (dx < 20) App.save.data.stats.distance += dx / 20;
-    if ((c.state === 'RUN' || c.state === 'SPRINT' || c.state === 'RAIL_BALANCE') && c.grounded) {
+    if ((c.state === 'RUN' || c.state === 'START_RUN' || c.state === 'RAIL_BALANCE') && c.grounded) {
       this.distAcc += dx;
-      if (this.distAcc > (c.state === 'SPRINT' ? 26 : 22)) { this.distAcc = 0; App.audio.footstep(c.speed); }
+      if (this.distAcc > 17) { this.distAcc = 0; App.audio.footstep(c.speed); }
     }
     this.updateTutorial();
   }
@@ -299,7 +299,7 @@ export class GameScene extends Phaser.Scene {
     if (this.tutorial?.untilTrick && matchesTrick(this.tutorial.untilTrick, trick)) this.dismissed.add(this.tutorial.zone);
     if (trick === 'jump') return;
     const label = `${t(`trick.${trick}`)} +${r.points}`;
-    this.fx.popup(c.x, c.y - 38, label, r.repeated ? COLORS.dim : trick === 'perfect_landing' ? COLORS.green : COLORS.gold, false);
+    this.fx.popup(c.x, c.y - 38, label, r.repeated ? COLORS.dim : trick === 'landing_roll' ? COLORS.green : COLORS.gold, false);
     if (r.levelUp) {
       this.fx.popup(c.x, c.y - 50, t('hud.flow_up', { n: this.flow.multiplier }), COLORS.blue, true);
       App.audio.sfx('flow_up');
@@ -400,11 +400,12 @@ export class GameScene extends Phaser.Scene {
     const pr = this.running && App.save.data.settings.hints ? c.prompt() : null;
     this.promptT += dt;
     if (pr) {
-      const ch = pr === 'up' ? '↑' : pr === 'down' ? '↓' : '◎';
+      // FORWARD / BACKWARD are relative to the facing, like the original's route arrows
+      const ch = pr === 'up' ? '↑' : pr === 'down' ? '↓' : (pr === 'fwd') === (c.facing === 1) ? '→' : '←';
       const px = v.anchored ? v.anchorX : c.x;
       const py = (v.anchored ? v.anchorY - 4 : c.y - 42) + Math.round(Math.sin(this.promptT * 8) * 1.5);
       this.promptText.setText(ch).setPosition(Math.round(px), Math.round(py)).setVisible(true)
-        .setAlpha(pr === 'trick' ? 0.55 : 1).setTint(pr === 'down' ? COLORS.blue : pr === 'trick' ? COLORS.ink : COLORS.gold);
+        .setAlpha(1).setTint(pr === 'down' ? COLORS.blue : pr === 'back' ? COLORS.accent : COLORS.gold);
     } else this.promptText.setVisible(false);
     this.camRig.update(dt, this.camTarget());
     this.levelRenderer.update(this.cameras.main, this.time.now);
@@ -419,10 +420,4 @@ function noPress(r: RawInput): RawInput['pressed'] {
   return p;
 }
 
-function matchesTrick(want: string, got: TrickId): boolean {
-  if (want === got) return true;
-  if (want === 'vault') return got === 'vault_low' || got === 'vault_high' || got === 'monkey_vault';
-  if (want === 'any_roll') return got === 'roll' || got === 'landing_roll';
-  if (want === 'move') return true;
-  return false;
-}
+const matchesTrick = trickMatches;

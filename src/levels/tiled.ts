@@ -27,7 +27,7 @@ export function toTiled(l: LevelData): TiledMap {
   const layers: TiledLayer[] = [
     layer(1, 'solids', l.solids.map((s) => obj(s.id, s.kind, s.x, s.y, s.w, s.h, props({ style: s.style, roof: s.roof, vault: s.vault, ledges: s.ledges })))),
     layer(2, 'oneways', l.oneWays.map((o) => obj(o.id, o.kind, o.x, o.y, o.w, 0))),
-    layer(3, 'poles', l.poles.map((p) => obj(p.id, 'pole', p.x, p.y, p.w, 0, props({ style: p.style })))),
+    layer(3, 'poles', l.poles.map((p) => obj(p.id, 'pole', p.x, p.y, 0, p.h, props({ style: p.style })))),
     layer(4, 'kills', l.kills.map((k) => obj(k.id, k.kind, k.x, k.y, k.w, k.h))),
     layer(5, 'markers', [
       ...l.spawns.map((m) => obj(m.id, 'spawn', m.x, m.y, 0, 0)),
@@ -67,7 +67,7 @@ export function fromTiled(m: TiledMap): LevelData {
     ledges: o.properties?.some((p) => p.name === 'ledges') ? getProp(o, 'ledges', true) : undefined,
   }));
   const oneWays: OneWayDef[] = layer('oneways').map((o) => ({ id: o.name, kind: o.type as OneWayDef['kind'], x: o.x, y: o.y, w: o.width }));
-  const poles: PoleDef[] = layer('poles').map((o) => ({ id: o.name, x: o.x, y: o.y, w: o.width, style: getProp(o, 'style', 'bar') as PoleDef['style'] }));
+  const poles: PoleDef[] = layer('poles').map((o) => ({ id: o.name, x: o.x, y: o.y, h: o.height, style: getProp(o, 'style', 'lamp') as PoleDef['style'] }));
   const kills: KillDef[] = layer('kills').map((o) => ({ id: o.name, kind: o.type as KillDef['kind'], x: o.x, y: o.y, w: o.width, h: o.height }));
   const markers = layer('markers');
   const mk = (t: string): MarkerDef[] => markers.filter((o) => o.type === t).map((o) => ({ id: o.name, x: o.x, y: o.y }));

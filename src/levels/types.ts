@@ -26,7 +26,8 @@ export interface SolidDef extends Rect {
 
 export type OneWayKind = 'slab' | 'beam' | 'plank' | 'rail' | 'roof';
 export interface OneWayDef { id: string; x: number; y: number; w: number; kind: OneWayKind }
-export interface PoleDef { id: string; x: number; y: number; w: number; style?: 'bar' | 'lamp' | 'pipe' }
+/** Vertical pole / lamp post: x = centre, y = top, h = height. */
+export interface PoleDef { id: string; x: number; y: number; h: number; style?: 'lamp' | 'pipe' }
 export interface KillDef extends Rect { id: string; kind: 'water' | 'void' }
 
 export interface MarkerDef { id: string; x: number; y: number }

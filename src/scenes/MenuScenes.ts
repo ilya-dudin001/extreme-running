@@ -122,7 +122,7 @@ export class CharacterScene extends BaseScene {
     if (p.confirm || p.action) this.confirm();
     if (p.back) { App.audio.sfx('menu_back'); this.go('MainMenu'); }
     this.sprites.forEach((s, i) => {
-      const anim = i === this.sel ? 'sprint' : 'idle';
+      const anim = i === this.sel ? 'run' : 'idle';
       const v = { anim, progress: null, speedScale: 1, facing: 1 as const, anchorX: 0, anchorY: 0, anchored: false };
       s.update(v, this.scale.width / 2 + (i === 0 ? -80 : 80), 150, dt);
       s.sprite.setScale(2);

@@ -1,8 +1,7 @@
-import type { SolidDef } from '../../levels/types';
-import type { TrickId } from '../movement/types';
+import type { PoleDef, SolidDef } from '../../levels/types';
 import type { World } from '../world/World';
 
-/** Minimal view of the controller needed by the resolver (avoids circular state access). */
+/** Minimal view of the controller needed by the resolver. */
 export interface BodyView {
   x: number;
   y: number;
@@ -10,37 +9,29 @@ export interface BodyView {
   hw: number;
   h: number;
   vx: number;
-  cfg: { bodyHeight: number; lowVaultMax: number; highVaultMax: number; monkeyMinWidth: number; bodyWidth: number };
+  cfg: { bodyHeight: number; bodyWidth: number };
 }
 
 export interface ObstacleInfo { solid: SolidDef; faceX: number; height: number; distance: number }
 export interface WallInfo { solid: SolidDef; faceX: number; topY: number; distance: number }
-export interface VaultPlan {
-  trick: Extract<TrickId, 'vault_low' | 'vault_high' | 'monkey_vault'>;
-  obstacle: SolidDef;
-  x1: number;
-  y1: number;
-  peakY: number;
-  endsAirborne: boolean;
-}
+
+/** Obstacles at most this tall (above the floor) are "low obstacles" you can jump/vault; taller = wall. */
+export const LOW_OBSTACLE_MAX = 20;
 
 const scratch: SolidDef[] = [];
 
-/**
- * Vaultable obstacle directly ahead, resting on the runner's floor level,
- * no taller than a high vault. Obstacles advertise vaultability via `vault`.
- */
+/** Low vaultable obstacle ahead on the runner's floor. */
 export function findObstacleAhead(world: World, b: BodyView, maxDist: number): ObstacleInfo | null {
   const front = b.x + b.facing * b.hw;
   const probe = b.facing === 1
-    ? { x: front - 1, y: b.y - b.cfg.highVaultMax - 1, w: maxDist + 1, h: b.cfg.highVaultMax + 0.5 }
-    : { x: front - maxDist, y: b.y - b.cfg.highVaultMax - 1, w: maxDist + 1, h: b.cfg.highVaultMax + 0.5 };
+    ? { x: front - 1, y: b.y - LOW_OBSTACLE_MAX - 1, w: maxDist + 1, h: LOW_OBSTACLE_MAX + 0.5 }
+    : { x: front - maxDist, y: b.y - LOW_OBSTACLE_MAX - 1, w: maxDist + 1, h: LOW_OBSTACLE_MAX + 0.5 };
   let best: ObstacleInfo | null = null;
   for (const s of world.querySolids(probe, scratch)) {
     if (!s.vault) continue;
     const height = b.y - s.y;
-    if (height <= 3 || height > b.cfg.highVaultMax + 0.5) continue;
-    if (s.y + s.h < b.y - 1) continue; // floating — not standing on our floor
+    if (height <= 3 || height > LOW_OBSTACLE_MAX + 0.5) continue;
+    if (s.y + s.h < b.y - 1) continue;
     const faceX = b.facing === 1 ? s.x : s.x + s.w;
     const distance = (faceX - front) * b.facing;
     if (distance < -2 || distance > maxDist) continue;
@@ -49,7 +40,7 @@ export function findObstacleAhead(world: World, b: BodyView, maxDist: number): O
   return best;
 }
 
-/** Tall wall face ahead (taller than a high vault). Returns the top of the contiguous face. */
+/** Wall face ahead (anything taller than a low obstacle). Returns the top of the contiguous face. */
 export function findWallAhead(world: World, b: BodyView, maxDist: number): WallInfo | null {
   const front = b.x + b.facing * b.hw;
   const probe = b.facing === 1
@@ -57,15 +48,14 @@ export function findWallAhead(world: World, b: BodyView, maxDist: number): WallI
     : { x: front - maxDist, y: b.y - b.h + 2, w: maxDist, h: b.h - 4 };
   let best: WallInfo | null = null;
   for (const s of world.querySolids(probe, scratch)) {
-    if (s.kind === 'prop' && s.vault) continue;
+    if (s.vault && b.y - s.y <= LOW_OBSTACLE_MAX + 0.5) continue;
     const faceX = b.facing === 1 ? s.x : s.x + s.w;
     const distance = (faceX - front) * b.facing;
     if (distance < -1 || distance > maxDist) continue;
-    if (b.y - s.y <= b.cfg.highVaultMax && s.y + s.h >= b.y - 1) continue; // that's an obstacle, not a wall
+    if (b.y - s.y <= LOW_OBSTACLE_MAX && s.y + s.h >= b.y - 1) continue;
     if (!best || distance < best.distance) best = { solid: s, faceX, topY: s.y, distance };
   }
   if (!best) return null;
-  // climb the contiguous face upward (stacked solids)
   let top = best.topY;
   for (let guard = 0; guard < 16; guard++) {
     const above = world.querySolids({ x: best.faceX + (b.facing === 1 ? 0.5 : -1.5), y: top - 2, w: 1, h: 2 }, []);
@@ -77,25 +67,32 @@ export function findWallAhead(world: World, b: BodyView, maxDist: number): WallI
   return best;
 }
 
-/** Validates landing space & clearance and chooses the vault variant from obstacle geometry. */
-export function planVault(world: World, b: BodyView, o: ObstacleInfo): VaultPlan | null {
-  const s = o.solid;
-  const c = b.cfg;
-  const farX = b.facing === 1 ? s.x + s.w : s.x;
-  const x1 = farX + b.facing * (b.hw + 3);
-  // clearance above the obstacle for the body to pass
-  const clearH = Math.max(14, c.bodyHeight * 0.7);
-  if (!world.isFree({ x: s.x, y: s.y - clearH, w: s.w, h: clearH - 0.5 })) return null;
-  // landing
-  const ground = world.groundBelow(x1 - b.hw, x1 + b.hw, s.y + 0.5, 240);
-  let y1: number;
-  let endsAirborne = false;
-  if (ground && Math.abs(ground.y - b.y) <= 4) y1 = ground.y;
-  else { y1 = Math.min(b.y, s.y + 4); endsAirborne = true; }
-  if (!world.isFree({ x: x1 - b.hw, y: y1 - c.bodyHeight, w: c.bodyWidth, h: c.bodyHeight - 0.5 })) return null;
-  let trick: VaultPlan['trick'];
-  if (o.height <= c.lowVaultMax) trick = s.w >= c.monkeyMinWidth + 10 ? 'monkey_vault' : 'vault_low';
-  else if (s.w >= c.monkeyMinWidth) trick = 'monkey_vault';
-  else trick = 'vault_high';
-  return { trick, obstacle: s, x1, y1, peakY: s.y + 3, endsAirborne };
+/** Low obstacle directly below the airborne runner (monkey / spider / monkey-to-flip). */
+export function findObstacleBelow(world: World, b: BodyView, reach: number): SolidDef | null {
+  for (const s of world.querySolids({ x: b.x - 3, y: b.y - 1, w: 6, h: reach + 1 }, scratch)) {
+    if (!s.vault) continue;
+    if (s.y >= b.y - 0.5 && s.y <= b.y + reach && b.x > s.x - 2 && b.x < s.x + s.w + 2) return s;
+  }
+  return null;
+}
+
+/** True when the floor ends within `range` ahead (a real drop of at least `minDrop`). */
+export function edgeAhead(world: World, b: BodyView, range: number, minDrop = 20): boolean {
+  const x0 = b.facing === 1 ? b.x + b.hw : b.x - b.hw - range;
+  for (let dx = 2; dx <= range; dx += 2) {
+    const px = b.facing === 1 ? x0 + dx : b.x - b.hw - dx;
+    const g = world.groundBelow(px - 1, px + 1, b.y - 0.5, minDrop);
+    if (!g) return world.isFree({ x: px - 1, y: b.y - b.h, w: 2, h: b.h - 1 });
+  }
+  return false;
+}
+
+/** Vertical pole the runner's body is passing (hands height within the pole). */
+export function findPole(world: World, b: BodyView): PoleDef | null {
+  for (const p of world.poles) {
+    if (Math.abs(p.x - b.x) > 4) continue;
+    const hands = b.y - b.cfg.bodyHeight;
+    if (hands >= p.y - 4 && b.y - 6 <= p.y + p.h) return p;
+  }
+  return null;
 }

@@ -150,7 +150,7 @@ export class MissionRuntime {
     const ev: MissionEvent[] = [];
     this.objectives.forEach((o, i) => {
       if (o.kind !== 'trick' || this.objectiveDone[i]) return;
-      const match = o.trick === trick || (o.trick === 'vault' && (trick === 'vault_low' || trick === 'vault_high' || trick === 'monkey_vault')) || (o.trick === 'any_roll' && (trick === 'roll' || trick === 'landing_roll'));
+      const match = trickMatches(o.trick, trick);
       if (!match) return;
       this.objectiveProgress[i] = (this.objectiveProgress[i] ?? 0) + 1;
       if (this.objectiveProgress[i]! >= o.count) this.objectiveDone[i] = true;
@@ -185,5 +185,18 @@ export class MissionRuntime {
       medal, stars: MEDAL_STARS[medal], rivalTime: this.rivalTime, failReason: this.failReason,
       maxMultiplier: stats.maxMultiplier, bestCombo: stats.bestCombo, stumbles: stats.stumbles,
     };
+  }
+}
+
+/** Objective / tutorial trick groups: 'vault', 'flip', 'wall', 'any_roll', 'move' (anything) or an exact trick id. */
+export function trickMatches(want: string, got: TrickId): boolean {
+  if (want === got || want === 'move') return true;
+  switch (want) {
+    case 'vault': return got === 'tiger_vault' || got === 'dash_vault' || got === 'monkey_vault' || got === 'spider_vault' || got === 'monkey_to_flip';
+    case 'flip': return got === 'front_flip' || got === 'back_flip' || got === 'double_flip' || got === 'wall_flip' || got === 'monkey_to_flip';
+    case 'wall': return got === 'wall_jump' || got === 'wall_flip' || got === 'fast_turn';
+    case 'pole': return got === 'pole_slide' || got === 'pole_jump' || got === 'pole_spin';
+    case 'any_roll': return got === 'roll' || got === 'landing_roll';
+    default: return false;
   }
 }

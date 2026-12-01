@@ -28,9 +28,9 @@ export function validateLevel(l: LevelData): ValidationIssue[] {
   for (const o of l.oneWays) { checkId(o.id, 'oneway'); if (!(o.w > 0)) err(`oneway ${o.id} width`); }
   for (const p of l.poles) {
     checkId(p.id, 'pole');
-    // a swinging body needs room: radius ~30px around the bar must not be solid directly below
-    const clear = { x: p.x + 2, y: p.y + 2, w: Math.max(1, p.w - 4), h: 26 };
-    if (l.solids.some((s) => overlap(s, clear))) err(`pole ${p.id} has no swing clearance`);
+    // a pole is a vertical post: it must stand on something and not be buried in a wall
+    if (!(p.h > 20)) err(`pole ${p.id} is too short`);
+    if (l.solids.some((s) => overlap(s, { x: p.x - 1, y: p.y + 2, w: 2, h: p.h - 6 }))) err(`pole ${p.id} is inside a solid`);
   }
   for (const k of l.kills) checkId(k.id, 'kill');
   const markerIds = (arr: { id: string }[], what: string) => arr.forEach((m) => checkId(m.id, what));

@@ -40,13 +40,13 @@ describe('missions', () => {
   it('challenge objectives: tricks, multiplier, no-stumble, finish', () => {
     const def = base({ type: 'challenge', finish: 'fin', objectives: [{ kind: 'trick', trick: 'vault', count: 2 }, { kind: 'multiplier', value: 3 }, { kind: 'noStumble' }, { kind: 'reachFinish' }] });
     const m = new MissionRuntime(def, level());
-    m.onTrick('vault_low');
+    m.onTrick('tiger_vault');
     m.onTrick('monkey_vault');
     expect(m.objectiveDone[0]).toBe(true);
     expect(m.update(0.1, body(510), 0, 2).some((e) => e.kind === 'complete')).toBe(false);
     expect(m.update(0.1, body(510), 0, 3).some((e) => e.kind === 'complete')).toBe(true);
     const m2 = new MissionRuntime(def, level());
-    m2.onTrick('vault_low'); m2.onTrick('vault_high'); m2.onMistake();
+    m2.onTrick('tiger_vault'); m2.onTrick('spider_vault'); m2.onMistake();
     expect(m2.update(0.1, body(510), 0, 5).some((e) => e.kind === 'complete')).toBe(false);
   });
 

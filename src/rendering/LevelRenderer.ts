@@ -60,9 +60,12 @@ export class LevelRenderer {
       }
     }
     for (const p of L.poles) {
-      s.add.tileSprite(p.x, p.y - 1, p.w, 4, 'pole').setOrigin(0, 0).setDepth(DEPTH.oneWays);
-      s.add.rectangle(p.x - 1, p.y - 1, 2, 4, 0x343b43).setOrigin(0, 0).setDepth(DEPTH.oneWays);
-      s.add.rectangle(p.x + p.w - 1, p.y - 1, 2, 4, 0x343b43).setOrigin(0, 0).setDepth(DEPTH.oneWays);
+      // lamp post: dark shaft with a light edge, a lamp head on top and a foot plate
+      s.add.rectangle(p.x - 1, p.y, 3, p.h, 0x343b43).setOrigin(0, 0).setDepth(DEPTH.oneWays);
+      s.add.rectangle(p.x - 1, p.y, 1, p.h, 0x90979a).setOrigin(0, 0).setDepth(DEPTH.oneWays);
+      s.add.rectangle(p.x - 5, p.y - 3, 11, 3, 0x343b43).setOrigin(0, 0).setDepth(DEPTH.oneWays);
+      s.add.rectangle(p.x - 4, p.y, 9, 1, t === 'night' ? 0xf6d26e : 0xdddcc8).setOrigin(0, 0).setDepth(DEPTH.oneWays);
+      s.add.rectangle(p.x - 3, p.y + p.h - 2, 7, 2, 0x343b43).setOrigin(0, 0).setDepth(DEPTH.oneWays);
     }
     for (const k of L.kills) {
       if (k.kind !== 'water') continue;

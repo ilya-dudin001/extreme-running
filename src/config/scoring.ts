@@ -2,40 +2,50 @@ import type { TrickId } from '../gameplay/movement/types';
 
 /** Base trick values (original design values, configurable). */
 export const TRICK_SCORES: Record<TrickId, number> = {
-  jump: 25,
-  roll: 50,
-  landing_roll: 90,
-  vault_low: 100,
-  vault_high: 140,
-  monkey_vault: 180,
-  wall_run: 120,
-  wall_jump: 150,
-  ledge_climb: 120,
-  front_flip: 180,
+  jump: 0,
+  roll: 20,
+  landing_roll: 40,
+  tiger_vault: 100,
+  dash_vault: 80,
+  monkey_vault: 200,
+  spider_vault: 250,
+  monkey_to_flip: 300,
+  front_flip: 100,
   back_flip: 200,
-  pole_swing: 220,
-  perfect_landing: 75,
-  rail: 80,
-  drop: 40,
+  double_flip: 250,
+  fast_turn: 50,
+  wall_jump: 50,
+  wall_flip: 250,
+  wall_climb: 40,
+  ledge_climb: 30,
+  pole_slide: 40,
+  pole_jump: 150,
+  pole_spin: 150,
+  rail: 60,
 };
 
 /** FLOW energy gained per trick (fraction of one multiplier level). */
 export const TRICK_FLOW: Record<TrickId, number> = {
-  jump: 0.04,
-  roll: 0.15,
-  landing_roll: 0.3,
-  vault_low: 0.3,
-  vault_high: 0.35,
+  jump: 0,
+  roll: 0.1,
+  landing_roll: 0.15,
+  tiger_vault: 0.3,
+  dash_vault: 0.25,
   monkey_vault: 0.45,
-  wall_run: 0.3,
-  wall_jump: 0.35,
-  ledge_climb: 0.25,
-  front_flip: 0.45,
-  back_flip: 0.5,
-  pole_swing: 0.5,
-  perfect_landing: 0.25,
-  rail: 0.25,
-  drop: 0.1,
+  spider_vault: 0.5,
+  monkey_to_flip: 0.55,
+  front_flip: 0.3,
+  back_flip: 0.45,
+  double_flip: 0.5,
+  fast_turn: 0.2,
+  wall_jump: 0.25,
+  wall_flip: 0.55,
+  wall_climb: 0.15,
+  ledge_climb: 0.1,
+  pole_slide: 0.15,
+  pole_jump: 0.4,
+  pole_spin: 0.4,
+  rail: 0.2,
 };
 
 export interface FlowConfig {
@@ -58,7 +68,7 @@ export const FLOW_CONFIG: FlowConfig = {
   maxMultiplier: 8,
   idleGrace: 1.5,
   idleDrainPerSecond: 0.45,
-  speedGainPerSecond: 0.05,
+  speedGainPerSecond: 0.02,
   comboWindow: 3.5,
   minorPenalty: 0.6,
   majorMultiplierLoss: 2,
@@ -70,4 +80,4 @@ export const FLOW_CONFIG: FlowConfig = {
 };
 
 /** Tricks too basic to count as "variety" in a combo chain. */
-export const FILLER_TRICKS: ReadonlySet<TrickId> = new Set<TrickId>(['jump', 'drop']);
+export const FILLER_TRICKS: ReadonlySet<TrickId> = new Set<TrickId>(['jump']);

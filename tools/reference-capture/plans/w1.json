@@ -1,0 +1,21 @@
+{
+ "mission": "w1",
+ "fps": 60,
+ "comment": "Mill Brook / Warm-up 1. t=0 = Ok on the last tutorial bubble. Flat roof from ~1.5 s to ~8.5 s (wall of the brick column ~8.7 s). Moves on flat ground are pressed at 3.0 s (full speed reached).",
+ "runs": [
+  {"name": "w1_baseline", "keys": "", "dur": 13, "reps": 3},
+  {"name": "jump_running", "keys": "up@3.0", "dur": 5, "reps": 3},
+  {"name": "jump_running_hold", "keys": "up@3.0:0.6", "dur": 5, "reps": 3},
+  {"name": "roll", "keys": "down@3.0", "dur": 5, "reps": 3},
+  {"name": "tiger_vault", "keys": "right@3.0", "dur": 5, "reps": 3},
+  {"name": "turn_ground", "keys": "left@3.0", "dur": 5.5, "reps": 3},
+  {"name": "front_flip", "keys": "up@3.0,right@3.2", "dur": 5, "reps": 3},
+  {"name": "back_flip", "keys": "up@3.0,left@3.2", "dur": 5, "reps": 3},
+  {"name": "double_front_flip", "keys": "up@3.0,right@3.15,right@3.45", "dur": 5, "reps": 3},
+  {"name": "tiger_then_front_flip", "keys": "right@3.0,right@3.3", "dur": 5, "reps": 3},
+  {"name": "front_flip_delay", "sweep": {"key": "right", "from": 3.067, "to": 3.8, "step": 0.067}, "extra": "up@3.0", "dur": 5},
+  {"name": "jump_then_down", "sweep": {"key": "down", "from": 3.2, "to": 3.8, "step": 0.134}, "extra": "up@3.0", "dur": 5},
+  {"name": "hang_wall_jump", "keys": "left@13.5", "dur": 17, "reps": 3},
+  {"name": "hang_up", "keys": "up@13.5", "dur": 16, "reps": 3}
+ ]
+}

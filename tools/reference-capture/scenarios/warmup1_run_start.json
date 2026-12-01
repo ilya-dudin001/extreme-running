@@ -1,0 +1,6 @@
+{
+ "comment": "From the pause menu (cursor on 'Resume game') of Mill Brook / Warm-up 1: Try again, confirm, close first tutorial bubble, wait for the second; recording starts with the second bubble still open, Ok is pressed at t=0 and the runner starts by himself.",
+ "setup": [["down", 0.08, 0.3], ["fire", 0.08, 0.5], ["lsoft", 0.08, 0.5], ["waitok", 20, 0.3], ["waitnook", 5], ["waitok", 20, 0.5, 0]],
+ "events": [{"t": 0, "key": "lsoft", "action": "down"}, {"t": 80, "key": "lsoft", "action": "up"}],
+ "duration": 8
+}

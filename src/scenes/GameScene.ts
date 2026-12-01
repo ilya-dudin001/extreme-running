@@ -22,7 +22,7 @@ import { DebugOverlay } from './DebugOverlay';
 
 export interface GameData { locationId: string; missionId: string }
 
-const BONUS_FLAG = 250;
+const BONUS_FLAG = 100;
 
 export class GameScene extends Phaser.Scene {
   level!: LevelData;
@@ -42,6 +42,10 @@ export class GameScene extends Phaser.Scene {
   private acc = 0;
   private pending: RawInput | null = null;
   countdown = 0;
+  /** race start like the reference: the camera flies over the route, then any key starts */
+  introPhase: 'flyover' | 'ready' | null = null;
+  introTime = 0;
+  private flyPath: number[] = [];
   running = false;
   ended = false;
   private distAcc = 0;
@@ -128,7 +132,20 @@ export class GameScene extends Phaser.Scene {
 
     this.autopilot = new URLSearchParams(location.search).has('demo') && def.parRoute ? new BotBrain(def.parRoute, 'perfect', def.parSeed ?? 7).preferObjectives(def.objectives) : null;
     if (this.autopilot && def.type === 'score') this.autopilot.style = 4;
-    this.countdown = def.type === 'sprint' ? 3.2 : 0.9;
+    const qs = new URLSearchParams(location.search);
+    this.countdown = 0.9;
+    this.introPhase = null;
+    this.introTime = 0;
+    if ((def.type === 'sprint' || def.type === 'flags') && !qs.has('autostart') && !qs.has('demo')) {
+      // flyover: start -> flags / finish -> back to the start
+      const sx = this.ctrl.x;
+      const pts = def.type === 'flags' ? this.mission.flagMarkers.map((f) => f.x) : [];
+      const fin = this.mission.finishZone;
+      const far = Math.max(sx, ...pts, fin ? fin.x : sx);
+      this.flyPath = [sx, far, sx];
+      this.introPhase = 'flyover';
+      this.countdown = 0;
+    }
     this.scene.launch('Hud', { game: this });
     layout.setInGame(true);
     App.audio.playMusic(level.music);
@@ -195,11 +212,26 @@ export class GameScene extends Phaser.Scene {
     this.debug?.handle(inp);
     if (Object.values(inp.pressed).some(Boolean)) App.audio.unlock();
 
+    if (this.introPhase) {
+      this.introTime += dtReal;
+      const any = Object.entries(inp.pressed).some(([k, v]) => v && k !== 'pause' && k !== 'debug');
+      if (this.introPhase === 'flyover') {
+        const [a, b] = [this.flyPath[0]!, this.flyPath[1]!];
+        const dur = Math.max(2, Math.min(10, Math.abs(b - a) / 260));
+        const u = Math.min(1, this.introTime / (dur * 2));
+        const k = u < 0.5 ? 0.5 - 0.5 * Math.cos(Math.PI * u * 2) : 0.5 - 0.5 * Math.cos(Math.PI * (1 - u) * 2);
+        const cam = this.cameras.main;
+        cam.scrollX = Math.round(Math.max(0, Math.min(this.level.width - cam.width, a + (b - a) * k - cam.width * 0.25)));
+        this.levelRenderer.update(cam, this.time.now);
+        if (u >= 1 || any) { this.introPhase = 'ready'; this.introTime = 0; this.camRig.snap(this.camTarget()); this.renderFrame(dtReal); }
+        return;
+      }
+      if (any && this.introTime > 0.15) { this.introPhase = null; this.running = true; App.audio.sfx('go'); this.pending = this.mergeInput(inp); }
+      this.renderFrame(dtReal);
+      return;
+    }
     if (this.countdown > 0) {
-      const before = Math.ceil(this.countdown);
       this.countdown -= dtReal;
-      const after = Math.ceil(this.countdown);
-      if (this.def.type === 'sprint' && after !== before && after > 0) App.audio.sfx('countdown');
       if (this.countdown <= 0) { this.running = true; App.audio.sfx('go'); }
       // allow pre-pressing a direction in Classic so the run starts on GO
       this.pending = this.mergeInput(inp);
@@ -266,15 +298,17 @@ export class GameScene extends Phaser.Scene {
       switch (e.kind) {
         case 'sfx': App.audio.sfx(e.id); break;
         case 'land':
-          if (e.impact > 200) this.fx.puff(c.x, c.y, e.impact > 430 ? 6 : 4);
+          // dust only on hard landings (reference: 2-4 small puffs, nothing else)
+          if (e.impact >= c.cfg.hardLandingSpeed && (c.state === 'LAND_HARD' || c.state === 'STUMBLE')) this.fx.puff(c.x, c.y, 3, 14);
           if (e.impact > 600 && App.save.data.settings.shake) this.cameras.main.shake(90, 0.004);
           break;
         case 'trick': this.onTrick(e.trick, e.quality, e.obstacleId); break;
         case 'mistake': {
           const r = this.flow.registerMistake(e.severity, e.reason);
           this.mission.onMistake();
-          this.fx.popup(c.x, c.y - 40, t(`mistake.${e.reason}`), COLORS.accent, false);
-          if (r.comboBroken) { this.fx.popup(c.x, c.y - 52, t('hud.combo_break'), COLORS.accent); App.audio.sfx('combo_break'); }
+          // the original shows no mistake text: the stumble and the emptied FLOW say it
+          if (App.save.data.settings.trickNames) this.fx.popup(c.x, c.y - 40, t(`mistake.${e.reason}`), COLORS.accent, false);
+          if (r.comboBroken) App.audio.sfx('combo_break');
           if (e.severity === 'major' && App.save.data.settings.shake) this.cameras.main.shake(120, 0.006);
           this.log(`mistake:${e.reason}`);
           break;
@@ -300,10 +334,10 @@ export class GameScene extends Phaser.Scene {
     this.log(`trick:${trick}`);
     if (this.tutorial?.untilTrick && matchesTrick(this.tutorial.untilTrick, trick)) this.dismissed.add(this.tutorial.zone);
     if (trick === 'jump') return;
-    const label = `${t(`trick.${trick}`)} +${r.points}`;
-    this.fx.popup(c.x, c.y - 38, label, r.repeated ? COLORS.dim : trick === 'landing_roll' ? COLORS.green : COLORS.gold, false);
+    // like the original: just the points, white, rising into place above the runner
+    if (r.points > 0) this.fx.score(c.x, c.y - 44, String(r.points), r.repeated ? COLORS.dim : COLORS.ink);
+    if (App.save.data.settings.trickNames) this.fx.popup(c.x, c.y - 60, t(`trick.${trick}`), r.repeated ? COLORS.dim : COLORS.gold, false);
     if (r.levelUp) {
-      this.fx.popup(c.x, c.y - 50, t('hud.flow_up', { n: this.flow.multiplier }), COLORS.blue, true);
       App.audio.sfx('flow_up');
     } else if (r.points > 0) App.audio.sfx('score');
   }
@@ -316,7 +350,7 @@ export class GameScene extends Phaser.Scene {
           if (f) { this.fx.sparkle(f.x, f.y - 12); f.setVisible(false); }
           this.flow.addBonus(BONUS_FLAG);
           App.audio.sfx('flag');
-          this.fx.popup(this.ctrl.x, this.ctrl.y - 44, `${t('hud.flags', { a: e.collected, b: e.total })}`, COLORS.gold, true);
+          this.fx.score(this.ctrl.x, this.ctrl.y - 44, String(BONUS_FLAG), COLORS.ink);
           this.log(`flag:${e.id}`);
           break;
         }

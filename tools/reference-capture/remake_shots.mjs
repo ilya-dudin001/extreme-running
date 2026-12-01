@@ -1,3 +1,4 @@
+/* global process, document, console */
 // Native-resolution frames of the remake (canvas pixels, no browser scaling).
 // usage: node tools/reference-capture/remake_shots.mjs URL OUT_DIR SECONDS [EVERY_MS] [KEYS]
 //   KEYS: "ArrowUp@1.2,ArrowDown@3.0,g@0.5" (key presses at seconds from load)

@@ -11,13 +11,15 @@ from PIL import Image, ImageDraw
 
 from pixel import hex_rgba as H, mix, rect, dither_gradient, shade
 
+# Hazy, overcast look: an almost flat pale sky and background layers within a few
+# tones of it, so the saturated runner and the dark foreground carry the picture.
 SKY = {
-    'day': (H('#7EC4E6'), H('#D5EDF5'), H('#E9E4D7')),
-    'sunset': (H('#6A5A8A'), H('#D99169'), H('#F3C080')),
-    'night': (H('#191D35'), H('#252C49'), H('#414A62')),
+    'day': (H('#CFD9DE'), H('#D5DEE2'), H('#DAE0E1')),
+    'sunset': (H('#C7A8A6'), H('#D8B5A6'), H('#E2C2A8')),
+    'night': (H('#1F2540'), H('#252C49'), H('#2D3450')),
 }
-FAR = {'day': H('#A8C4D2'), 'sunset': H('#986D75'), 'night': H('#2E3654')}
-MID = {'day': H('#8CA4B4'), 'sunset': H('#7A5664'), 'night': H('#232A44')}
+FAR = {'day': H('#C4CED4'), 'sunset': H('#BC9E9C'), 'night': H('#2C3352')}
+MID = {'day': H('#B3BFC7'), 'sunset': H('#A98C8D'), 'night': H('#262D4A')}
 WIN = {'day': None, 'sunset': H('#F3C080'), 'night': H('#DDB650')}
 THEMES = ['city', 'industrial', 'harbor', 'park', 'oldtown', 'downtown']
 
@@ -30,27 +32,11 @@ def sky(t: str) -> Image.Image:
     d = ImageDraw.Draw(img)
     rng = random.Random(t)
     if t == 'night':
-        for _ in range(90):
-            x, y = rng.randint(0, 479), rng.randint(0, 150)
-            img.putpixel((x, y), H('#F2F1E9') if rng.random() < 0.3 else H('#8A93B0'))
-        d.ellipse([380, 30, 400, 50], fill=H('#F2EBC8'))
-        d.ellipse([386, 28, 404, 46], fill=SKY['night'][0])
-    elif t == 'sunset':
-        d.ellipse([300, 150, 352, 202], fill=H('#F8D890'))
-        for y in range(160, 200, 6):
-            d.line([(296, y), (356, y)], fill=H('#E8A070'))
-    else:
-        d.ellipse([400, 26, 418, 44], fill=H('#FFF6D8'))
-    # pixel clouds
-    ccol = {'day': H('#F2F6F8'), 'sunset': H('#E8A88A'), 'night': H('#323A5C')}[t]
-    for _ in range(7):
-        cx, cy = rng.randint(0, 480), rng.randint(20, 120)
-        for k in range(rng.randint(3, 6)):
-            w = rng.randint(14, 34)
-            hh = rng.randint(4, 8)
-            ox = cx + k * rng.randint(8, 14)
-            d.ellipse([ox, cy - hh, ox + w, cy + hh // 2], fill=ccol)
-        d.rectangle([cx, cy, cx + 60, cy + 2], fill=ccol)
+        # a few faint stars and a small moon; no clouds or sun in any light
+        for _ in range(40):
+            x, y = rng.randint(0, 479), rng.randint(0, 130)
+            img.putpixel((x, y), H('#5A6384'))
+        d.ellipse([392, 34, 402, 44], fill=H('#C9C8BC'))
     return img
 
 

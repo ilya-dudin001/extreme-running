@@ -27,6 +27,8 @@ export interface Settings {
   leftHanded: boolean;
   ghost: boolean;
   shake: boolean;
+  /** show trick names next to the points (the original shows only the points) */
+  trickNames?: boolean;
   /** show the contextual button prompt above the runner */
   hints: boolean;
 }
@@ -52,7 +54,7 @@ export interface SaveData {
 }
 
 export function defaultSettings(): Settings {
-  return { lang: 'ru', controls: 'classic', music: 0.6, sfx: 0.8, ambient: 0.5, muted: false, touch: 'auto', touchSize: 1, touchOpacity: 0.55, leftHanded: false, ghost: true, shake: true, hints: true };
+  return { lang: 'ru', controls: 'classic', music: 0.6, sfx: 0.8, ambient: 0.5, muted: false, touch: 'auto', touchSize: 1, touchOpacity: 0.55, leftHanded: false, ghost: true, shake: false, hints: true, trickNames: false };
 }
 
 export function defaultSave(): SaveData {

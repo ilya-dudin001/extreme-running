@@ -174,6 +174,28 @@ def touch_glyphs() -> Image.Image:
     return sheet
 
 
+def flow_word() -> Image.Image:
+    """The FLOW meter is the word itself (like the reference HUD): two stacked
+    states of the same chunky outlined letters - empty (light grey) and full
+    (yellow). The HUD crops the full one from the left in proportion to FLOW."""
+    m = text_mask('FLOW', 2, 0.0)
+    bb = m.getbbox()
+    m = m.crop((bb[0], bb[1], bb[2], bb[3]))
+    w, h = m.width + 2, m.height + 2
+    sheet = Image.new('RGBA', (w, h * 2), (0, 0, 0, 0))
+    for i, (face, low) in enumerate(((H('#C4C4C0'), H('#8E8E8A')), (H('#FFE23A'), H('#E0A21C')))):
+        im = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+        mp = m.load()
+        px = im.load()
+        for y in range(m.height):
+            for x in range(m.width):
+                if mp[x, y][3]:
+                    px[x + 1, y + 1] = low if y >= m.height - 3 else face
+        im = outline(im, H('#101012'), diagonal=True)
+        sheet.alpha_composite(im, (0, i * h))
+    return sheet
+
+
 def pwa_icon(size: int, char_sheet: Path) -> Image.Image:
     base = 64
     img = Image.new('RGBA', (base, base), H('#202024'))
@@ -215,6 +237,7 @@ def build(out: Path) -> None:
     sheet.save(ui / 'button.png')
     icons().save(ui / 'icons.png')
     touch_glyphs().save(ui / 'touch.png')
+    flow_word().save(ui / 'flow_word.png')
     root = out.parent if out.name == 'assets' else out
     icons_dir = root / 'icons'
     icons_dir.mkdir(parents=True, exist_ok=True)

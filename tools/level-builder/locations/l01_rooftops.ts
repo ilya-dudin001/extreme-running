@@ -48,8 +48,8 @@ export function build() {
     {
       type: 'challenge', spawn: 'mid', finish: 'finish',
       texts: {
-        en: { name: 'Over the Edge', brief: 'Gaps, ducts, a pole over the street and a tall wall. Roll, swing, wall-run - and roll out of the final drop.' },
-        ru: { name: 'Через край', brief: 'Пропасти, вентиляция, турник над улицей и высокая стена. Кувырок, мах, бег по стене - и кувырок после прыжка вниз.' },
+        en: { name: 'Over the Edge', brief: 'Gaps, ducts, a lamp post by the street and a tall wall. Roll twice, climb the wall with UP presses - and land soft after the final drop.' },
+        ru: { name: 'Через край', brief: 'Пропасти, вентиляция, фонарь у дороги и высокая стена. Два кувырка, подъём по стене нажатиями вверх - и мягкое приземление после прыжка вниз.' },
       },
       objectives: [{ kind: 'trick', trick: 'any_roll', count: 2 }, { kind: 'trick', trick: 'wall_climb', count: 1 }, { kind: 'reachFinish' }],
       tutorial: [

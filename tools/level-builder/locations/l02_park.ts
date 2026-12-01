@@ -1,7 +1,7 @@
 import { GROUND, LevelBuilder } from '../dsl';
 import { challenge, flagHunt, scoreRun, sprint } from '../std';
 
-/** 2 — Central Park: ground-level flow, terraces, pull-up bars, a pond. Day. */
+/** 2 — Central Park: ground-level flow, terraces, lamp posts, a pond. Day. */
 export function build() {
   const b = new LevelBuilder({ id: 'park', theme: 'park', timeOfDay: 'day', width: 0, music: 'track_park', ambient: 'city', unlockStars: 0, facades: ['stone', 'oldtown'], seed: 22 });
   b.start(GROUND, 260, 'grass', [{ t: 'decor', at: 60, key: 'tree', dy: 64 }, { t: 'bench', at: 150 }]);
@@ -23,7 +23,7 @@ export function build() {
     challenge(b, [{ kind: 'trick', trick: 'monkey_vault', count: 3 }], ['Monkey Business', 'Fences, dumpsters, wide walls: clear three of them with a two-handed monkey vault.'], ['Манки-бизнес', 'Заборы, мусорные баки, широкие стены: перелети через три из них манки-волтом.'], { tutorial: [{ zone: 'tut_monkey', textKey: 'tut.monkey', untilTrick: 'monkey_vault' }] }),
     sprint(b, 'normal', ['Park Loop', 'The morning crew races the park every day. Today you are in.'], ['Круг по парку', 'Утренняя тусовка гоняет по парку каждый день. Сегодня ты с ними.']),
     flagHunt(b, ['Picnic Flags', 'Flags on terraces, a pavilion roof and a pier in the pond. Do not get wet.'], ['Флаги для пикника', 'Флаги на террасах, на крыше павильона и на мостках в пруду. Не намокни.']),
-    scoreRun(b, ['Green Flow', 'Use the bars, the benches and the terraces to build a long combo.'], ['Зелёный поток', 'Используй турники, скамейки и террасы, чтобы собрать длинное комбо.']),
+    scoreRun(b, ['Green Flow', 'Use the lamp posts, the benches and the terraces to build a long combo.'], ['Зелёный поток', 'Используй фонари, скамейки и террасы, чтобы собрать длинное комбо.']),
   ];
   return { b, missions };
 }

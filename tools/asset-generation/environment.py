@@ -205,18 +205,19 @@ def strip(kind: str, t: str) -> Image.Image:
     if kind == 'roof':
         img = Image.new('RGBA', (16, 6), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
-        rect(d, 0, 0, 16, 6, H('#90979A'))
-        rect(d, 0, 0, 16, 2, H('#DDD8CC'))
-        rect(d, 0, 2, 16, 1, H('#B9B8B3'))
-        rect(d, 0, 5, 16, 1, H('#4A525A'))
-        d.line([(15, 2), (15, 4)], fill=H('#606A73'))
+        # the one gameplay cue: every grabbable top is a dark coping band with a thin light lip
+        rect(d, 0, 0, 16, 6, H('#33373B'))
+        rect(d, 0, 0, 16, 1, H('#C3C7C8'))
+        rect(d, 0, 1, 16, 1, H('#5C6166'))
+        rect(d, 0, 5, 16, 1, H('#202326'))
+        d.line([(15, 2), (15, 4)], fill=H('#2A2D31'))
     elif kind == 'roof_metal':
         img = Image.new('RGBA', (16, 6), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
-        rect(d, 0, 0, 16, 6, H('#606A73'))
-        rect(d, 0, 0, 16, 1, H('#B9C2C6'))
+        rect(d, 0, 0, 16, 6, H('#3A4046'))
+        rect(d, 0, 0, 16, 1, H('#C3C9CC'))
         for x in range(0, 16, 4):
-            d.line([(x, 1), (x, 5)], fill=H('#4A525A'))
+            d.line([(x, 1), (x, 5)], fill=H('#2A2F34'))
     elif kind == 'street':
         img = Image.new('RGBA', (32, 32), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)

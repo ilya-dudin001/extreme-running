@@ -6,15 +6,15 @@
   "idle": {
    "row": 0,
    "frames": 8,
-   "fps": 6,
+   "fps": 4,
    "loop": true,
    "originX": 32,
    "originY": 90
   },
   "run": {
    "row": 1,
-   "frames": 16,
-   "fps": 24,
+   "frames": 21,
+   "fps": 30,
    "loop": true,
    "originX": 32,
    "originY": 90
@@ -29,70 +29,78 @@
   },
   "turn": {
    "row": 3,
-   "frames": 10,
-   "fps": 16,
+   "frames": 12,
+   "fps": 30,
    "loop": false,
    "originX": 32,
    "originY": 90
   },
   "wall_contact": {
    "row": 4,
-   "frames": 8,
-   "fps": 12,
+   "frames": 14,
+   "fps": 24,
+   "loop": false,
+   "originX": 32,
+   "originY": 90
+  },
+  "wall_turn": {
+   "row": 5,
+   "frames": 10,
+   "fps": 30,
    "loop": false,
    "originX": 32,
    "originY": 90
   },
   "jump_start": {
-   "row": 5,
-   "frames": 7,
+   "row": 6,
+   "frames": 6,
    "fps": 30,
    "loop": false,
    "originX": 32,
    "originY": 90
   },
   "airborne": {
-   "row": 6,
-   "frames": 8,
+   "row": 7,
+   "frames": 10,
    "fps": 8,
    "loop": false,
    "originX": 32,
    "originY": 90
   },
   "fall": {
-   "row": 7,
-   "frames": 6,
-   "fps": 5,
+   "row": 8,
+   "frames": 1,
+   "fps": 1,
    "loop": true,
    "originX": 32,
    "originY": 90
   },
   "land_soft": {
-   "row": 8,
-   "frames": 8,
-   "fps": 24,
+   "row": 9,
+   "frames": 10,
+   "fps": 30,
    "loop": false,
    "originX": 32,
    "originY": 90
   },
   "land_hard": {
-   "row": 9,
+   "row": 10,
    "frames": 8,
-   "fps": 12,
+   "fps": 16,
    "loop": false,
    "originX": 32,
    "originY": 90
   },
   "get_up": {
-   "row": 10,
+   "row": 11,
    "frames": 10,
-   "fps": 12,
+   "fps": 18,
    "loop": false,
    "originX": 32,
    "originY": 90
   },
   "roll": {
-   "row": 11,
+   "row": 12,
    "frames": 17,
    "fps": 24,
    "loop": false,
@@ -100,7 +108,7 @@
    "originY": 90
   },
   "tiger_start": {
-   "row": 12,
+   "row": 13,
    "frames": 7,
    "fps": 20,
    "loop": false,
@@ -108,7 +116,7 @@
    "originY": 90
   },
   "tiger_dive": {
-   "row": 13,
+   "row": 14,
    "frames": 12,
    "fps": 20,
    "loop": false,
@@ -116,7 +124,7 @@
    "originY": 90
   },
   "dive_roll": {
-   "row": 14,
+   "row": 15,
    "frames": 12,
    "fps": 24,
    "loop": false,
@@ -124,7 +132,7 @@
    "originY": 90
   },
   "dash_vault": {
-   "row": 15,
+   "row": 16,
    "frames": 10,
    "fps": 18,
    "loop": false,
@@ -132,7 +140,7 @@
    "originY": 90
   },
   "monkey_vault": {
-   "row": 16,
+   "row": 17,
    "frames": 14,
    "fps": 18,
    "loop": false,
@@ -140,7 +148,7 @@
    "originY": 90
   },
   "spider_vault": {
-   "row": 17,
+   "row": 18,
    "frames": 12,
    "fps": 18,
    "loop": false,
@@ -148,23 +156,23 @@
    "originY": 90
   },
   "front_flip": {
-   "row": 18,
-   "frames": 18,
-   "fps": 20,
+   "row": 19,
+   "frames": 15,
+   "fps": 30,
    "loop": false,
    "originX": 32,
    "originY": 90
   },
   "back_flip": {
-   "row": 19,
-   "frames": 18,
+   "row": 20,
+   "frames": 20,
    "fps": 20,
    "loop": false,
    "originX": 32,
    "originY": 90
   },
   "crash": {
-   "row": 20,
+   "row": 21,
    "frames": 8,
    "fps": 12,
    "loop": false,
@@ -172,15 +180,15 @@
    "originY": 90
   },
   "wall_climb": {
-   "row": 21,
-   "frames": 10,
-   "fps": 16,
+   "row": 22,
+   "frames": 14,
+   "fps": 10,
    "loop": true,
    "originX": 32,
    "originY": 90
   },
   "wall_slide": {
-   "row": 22,
+   "row": 23,
    "frames": 3,
    "fps": 8,
    "loop": true,
@@ -188,7 +196,7 @@
    "originY": 90
   },
   "climb_over": {
-   "row": 23,
+   "row": 24,
    "frames": 14,
    "fps": 16,
    "loop": false,
@@ -196,7 +204,7 @@
    "originY": 90
   },
   "wall_jump": {
-   "row": 24,
+   "row": 25,
    "frames": 8,
    "fps": 18,
    "loop": false,
@@ -204,7 +212,7 @@
    "originY": 90
   },
   "ledge_grab": {
-   "row": 25,
+   "row": 26,
    "frames": 6,
    "fps": 18,
    "loop": false,
@@ -212,15 +220,15 @@
    "originY": 58
   },
   "ledge_hang": {
-   "row": 26,
-   "frames": 6,
-   "fps": 5,
+   "row": 27,
+   "frames": 1,
+   "fps": 1,
    "loop": true,
    "originX": 40,
    "originY": 58
   },
   "ledge_climb": {
-   "row": 27,
+   "row": 28,
    "frames": 22,
    "fps": 20,
    "loop": false,
@@ -228,7 +236,7 @@
    "originY": 58
   },
   "pole_slide": {
-   "row": 28,
+   "row": 29,
    "frames": 3,
    "fps": 8,
    "loop": true,
@@ -236,7 +244,7 @@
    "originY": 90
   },
   "pole_spin": {
-   "row": 29,
+   "row": 30,
    "frames": 10,
    "fps": 20,
    "loop": false,
@@ -244,7 +252,7 @@
    "originY": 90
   },
   "rail_balance": {
-   "row": 30,
+   "row": 31,
    "frames": 6,
    "fps": 9,
    "loop": true,
@@ -252,7 +260,7 @@
    "originY": 90
   },
   "stumble": {
-   "row": 31,
+   "row": 32,
    "frames": 10,
    "fps": 14,
    "loop": false,
@@ -260,7 +268,7 @@
    "originY": 90
   },
   "recovery": {
-   "row": 32,
+   "row": 33,
    "frames": 8,
    "fps": 14,
    "loop": false,
@@ -268,7 +276,7 @@
    "originY": 90
   },
   "victory": {
-   "row": 33,
+   "row": 34,
    "frames": 6,
    "fps": 10,
    "loop": false,

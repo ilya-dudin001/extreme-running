@@ -57,6 +57,7 @@ export class PreloadScene extends Phaser.Scene {
     this.load.spritesheet('flag', 'environments/flag.png', { frameWidth: 16, frameHeight: 24 });
     this.load.spritesheet('checkpoint', 'environments/checkpoint.png', { frameWidth: 12, frameHeight: 32 });
     this.load.spritesheet('particles', 'environments/particles.png', { frameWidth: 8, frameHeight: 8 });
+    this.load.spritesheet('flow_word', 'ui/flow_word.png', { frameWidth: 48, frameHeight: 16 });
     this.load.spritesheet('icons', 'ui/icons.png', { frameWidth: 12, frameHeight: 12 });
     this.load.spritesheet('button', 'ui/button.png', { frameWidth: 24, frameHeight: 16 });
     this.load.json('levels_index', 'levels/index.json');

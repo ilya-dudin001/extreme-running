@@ -171,9 +171,9 @@ export class LevelRenderer {
     const maxScrollY = Math.max(1, this.level.height - Hs);
     const yNorm = cam.scrollY - maxScrollY; // 0 at bottom, negative when looking up
     this.far.tilePositionX = cam.scrollX * 0.12;
-    this.far.y = Math.round(Hs - 150 - 40 - yNorm * 0.06);
-    this.mid.tilePositionX = cam.scrollX * 0.3;
-    this.mid.y = Math.round(Hs - 190 + 10 - yNorm * 0.15);
+    this.far.y = Math.round(Hs - 150 - 40 - yNorm * 0.12);
+    this.mid.tilePositionX = cam.scrollX * 0.25;
+    this.mid.y = Math.round(Hs - 190 + 10 - yNorm * 0.25);
     for (const w of this.water) w.tilePositionX = Math.floor(time / 120) % 32;
   }
 

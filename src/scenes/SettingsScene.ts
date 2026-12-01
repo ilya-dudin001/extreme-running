@@ -41,6 +41,7 @@ export class SettingsScene extends Phaser.Scene {
       { id: 'left', label: () => t('set.left_handed'), value: () => onoff(s().leftHanded), onLeft: () => { s().leftHanded = !s().leftHanded; this.apply(); }, onRight: () => { s().leftHanded = !s().leftHanded; this.apply(); } },
       { id: 'ghost', label: () => t('set.ghost'), value: () => onoff(s().ghost), onLeft: () => { s().ghost = !s().ghost; this.apply(); }, onRight: () => { s().ghost = !s().ghost; this.apply(); } },
       { id: 'hints', label: () => t('set.hints'), value: () => onoff(s().hints), onLeft: () => { s().hints = !s().hints; this.apply(); }, onRight: () => { s().hints = !s().hints; this.apply(); } },
+      { id: 'tricknames', label: () => t('set.tricknames'), value: () => onoff(!!s().trickNames), onLeft: () => { s().trickNames = !s().trickNames; this.apply(); }, onRight: () => { s().trickNames = !s().trickNames; this.apply(); } },
       { id: 'shake', label: () => t('set.shake'), value: () => onoff(s().shake), onLeft: () => { s().shake = !s().shake; this.apply(); }, onRight: () => { s().shake = !s().shake; this.apply(); } },
       { id: 'fullscreen', label: () => t('set.fullscreen'), value: () => onoff(this.scale.isFullscreen), onSelect: () => this.toggleFullscreen(), enabled: () => this.sys.game.device.fullscreen.available },
       { id: 'export', label: () => t('set.export'), onSelect: () => this.exportSave(), enabled: () => !this.overlay },

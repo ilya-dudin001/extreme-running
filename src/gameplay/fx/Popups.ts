@@ -14,6 +14,24 @@ export class Fx {
 
   constructor(private scene: Phaser.Scene) {}
 
+  private scoreLive: { o: Phaser.GameObjects.BitmapText; t: number; y0: number; leaving: number }[] = [];
+
+  /**
+   * Score pop-up like the reference: "+N" appears ~14 px below its spot, rises
+   * into place in ~0.1 s and stays there until the next one pushes it up and out
+   * (at most two visible).
+   */
+  score(x: number, y: number, text: string, tint: number): void {
+    for (const p of this.scoreLive) if (p.leaving < 0) p.leaving = 0;
+    const o = this.poolBig.pop() ?? txt(this.scene, 0, 0, '', 'big');
+    o.setText(text.toLocaleUpperCase('ru-RU')).setTint(tint).setOrigin(0.5, 1).setPosition(Math.round(x), Math.round(y + 14)).setDepth(DEPTH.fx).setAlpha(1).setVisible(true);
+    this.scoreLive.push({ o, t: 0, y0: Math.round(y), leaving: -1 });
+    while (this.scoreLive.filter((p) => p.o.visible).length > 2) {
+      const old = this.scoreLive.shift()!;
+      old.o.setVisible(false); this.poolBig.push(old.o);
+    }
+  }
+
   popup(x: number, y: number, text: string, tint: number, big = false): void {
     const pool = big ? this.poolBig : this.poolSmall;
     const o = pool.pop() ?? txt(this.scene, 0, 0, '', big ? 'big' : 'small');
@@ -45,6 +63,19 @@ export class Fx {
 
   update(dt: number): void {
     this.stackT -= dt;
+    for (let i = this.scoreLive.length - 1; i >= 0; i--) {
+      const p = this.scoreLive[i]!;
+      p.t += dt;
+      if (p.leaving < 0) {
+        const u = Math.min(1, p.t / 0.1);
+        p.o.y = Math.round(p.y0 + 14 * (1 - u));
+      } else {
+        p.leaving += dt;
+        p.o.y = Math.round(p.y0 - 16 * Math.min(1, p.leaving / 0.15));
+        p.o.setAlpha(Math.max(0, 1 - p.leaving / 0.25));
+        if (p.leaving > 0.25) { p.o.setVisible(false); this.poolBig.push(p.o); this.scoreLive.splice(i, 1); }
+      }
+    }
     for (let i = this.live.length - 1; i >= 0; i--) {
       const p = this.live[i]!;
       p.t += dt;

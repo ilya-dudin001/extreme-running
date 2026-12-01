@@ -67,6 +67,9 @@ export class PlayerController {
   private poleDir: 1 | -1 = 1;
   private fastTurnArmed = false;
   private turnOnLand = false;
+  /** visual only: the current TURN started at a wall (front-view turn) / the last landing was a DOWN landing */
+  private wallTurn = false;
+  private softLanding = false;
   private dropThroughId = '';
   private dropThroughT = 0;
   private rollStartX = 0;
@@ -122,6 +125,7 @@ export class PlayerController {
   private setState(s: MoveState): void {
     if (s === this.state) return;
     this.state = s;
+    if (s === 'TURN') this.wallTurn = false;
     this.stateTime = 0;
   }
 
@@ -208,7 +212,7 @@ export class PlayerController {
         return;
       }
       this.physics(dt, false);
-      if (this.stateTime >= c.wallBumpTime) this.setState('TURN');
+      if (this.stateTime >= c.wallBumpTime) { this.setState('TURN'); this.wallTurn = true; }
       return;
     }
     if (s === 'TURN') {
@@ -692,6 +696,7 @@ export class PlayerController {
       this.sfx('roll');
       return;
     }
+    this.softLanding = wasSoft;
     if (wasSoft) {
       if (impact > 50) this.trick('landing_roll', impact >= c.hardLandingSpeed ? 1.2 : 1);
       if (dash) this.trick('dash_vault', 1);
@@ -1024,12 +1029,15 @@ export class PlayerController {
       case 'RUN': v.anim = 'run'; v.speedScale = Math.max(0.6, this.speed / c.runSpeed); break;
       case 'DECELERATE': v.anim = 'decelerate'; v.progress = prog(0.3); break;
       case 'RAIL_BALANCE': v.anim = 'rail_balance'; v.speedScale = Math.max(0.5, this.speed / c.railMaxSpeed); break;
-      case 'TURN': v.anim = 'turn'; v.progress = prog(c.turnDuration); break;
+      case 'TURN': v.anim = this.wallTurn ? 'wall_turn' : 'turn'; v.progress = prog(c.turnDuration); break;
       case 'WALL_CONTACT': v.anim = 'wall_contact'; v.progress = prog(c.wallBumpTime); break;
       case 'JUMP_START': v.anim = 'jump_start'; v.progress = prog(c.jumpDelay); break;
       case 'AIRBORNE': v.anim = 'airborne'; v.progress = Math.min(0.999, Math.max(0, 1 + this.vy / c.jumpVelocity) * 0.999); break;
       case 'FALL': v.anim = 'fall'; break;
-      case 'LAND_SOFT': v.anim = 'land_soft'; v.progress = prog(c.softLandingTime); break;
+      case 'LAND_SOFT':
+        // a normal landing goes straight into the run; only a DOWN landing crouches
+        if (this.softLanding) { v.anim = 'land_soft'; v.progress = prog(c.softLandingTime); } else { v.anim = 'run'; }
+        break;
       case 'LAND_HARD': v.anim = 'land_hard'; v.progress = prog(c.hardLandingTime); break;
       case 'GET_UP': v.anim = 'get_up'; v.progress = prog(c.getUpTime); break;
       case 'ROLL': v.anim = 'roll'; v.progress = prog(c.rollDelay + c.rollDuration); break;

@@ -57,7 +57,6 @@ export class MainMenuScene extends BaseScene {
       items.push({ id: 'lab', label: () => t('menu.lab'), onSelect: () => this.go('Lab') });
       items.push({ id: 'validator', label: () => t('menu.validator'), onSelect: () => this.go('Validator') });
     }
-    panel(this, W / 2 - 96, 86, 192, items.length * 14 + 12);
     this.menu = new MenuList(this, items, W / 2, 93, { center: true, width: 180 });
     const pct = completionPercent(App.locations, (id) => App.save.data.missions[id]);
     this.footer(`${t('menu.completion', { p: pct })}   ${t('menu.stars', { n: App.save.totalStars() })}   V0.1`);

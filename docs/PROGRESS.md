@@ -1,6 +1,22 @@
 # Progress
 
-_Last updated: 2026-12-01 (v0.3 original-fidelity rework)_
+_Last updated: 2026-12-01 (v0.4 visual pass)_
+
+## v0.4 — look, HUD and animations after the visual reference pass
+* Scene: nearly flat hazy sky without sun or clouds, background layers close to the sky value,
+  dark copings with a light lip on every grabbable top, parallax 0.12 / 0.25 (vertical too),
+  runner at ~25 % of the screen width, dust only on hard landings, no screen shake by default.
+* Runner: no body outline (shoes only), upper-front lighting, head a third of the height with a
+  full mop of hair, big fists and sneakers, front-view poses (idle, wall turn, victory).
+* Animations retimed to the measurements: run 21 poses / 0.7 s, held jump tuck, no crouch after a
+  normal landing, front flip 0.5 s with the measured step profile, open-layout back flip, wall
+  bump hold + front-view turn, static ledge hang, 1.4 s climb loop, shorter hard landing.
+* HUD: panel-free outlined text, the word FLOW as the meter, flag icons + edge pointer,
+  points-only pop-ups (trick names optional in Settings), flag pickup +100.
+* Races: route flyover, then any key starts (no countdown). Menus: flat, full-width selection
+  bar, instant switches. Outdated mission texts (bars, wall run) rewritten.
+* 45/45 missions re-verified; 97 unit + 18 e2e tests pass.
+
 
 ## v0.3 — controls, tricks and physics as in the original
 * Input: the measured four-direction contextual scheme (↑ ↓ FORWARD BACK, auto-run) is the

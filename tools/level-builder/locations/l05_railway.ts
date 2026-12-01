@@ -19,7 +19,7 @@ export function build() {
   const missions = [
     sprint(b, 'normal', ['Last Train', 'Race the yard worker along the wagons before the shift whistle.'], ['Последний поезд', 'Обгони рабочего по вагонам до гудка смены.']),
     flagHunt(b, ['Signal Flags', 'Five signal flags scattered on wagons, roofs and tracks.'], ['Сигнальные флажки', 'Пять сигнальных флажков на вагонах, крышах и путях.']),
-    scoreRun(b, ['Rolling Stock', 'Wagons, poles and gantries - keep it moving.'], ['Подвижной состав', 'Вагоны, турники и фермы - не останавливайся.']),
+    scoreRun(b, ['Rolling Stock', 'Wagons, lamp posts and gantries - keep it moving.'], ['Подвижной состав', 'Вагоны, фонари и фермы - не останавливайся.']),
   ];
   void GROUND;
   return { b, missions };

@@ -51,6 +51,7 @@ export class MenuList {
   private cursor: Phaser.GameObjects.BitmapText;
   private hits: Phaser.GameObjects.Zone[] = [];
   private scrollTop = 0;
+  private bar: Phaser.GameObjects.Rectangle;
 
   constructor(
     private scene: Phaser.Scene,
@@ -59,7 +60,9 @@ export class MenuList {
     private y: number,
     private opts: { spacing?: number; width?: number; size?: FontSize; center?: boolean; visible?: number } = {},
   ) {
-    this.cursor = txt(scene, x - 10, y, '>', opts.size ?? 'small', COLORS.gold).setDepth(50);
+    this.cursor = txt(scene, x - 10, y, '>', opts.size ?? 'small', COLORS.gold).setDepth(50).setVisible(false);
+    // selection = a full-width bar behind the item (reference-style menus)
+    this.bar = scene.add.rectangle(0, y, scene.scale.width, this.spacing, COLORS.accent).setOrigin(0, 0).setDepth(49);
     this.build();
   }
 
@@ -109,16 +112,17 @@ export class MenuList {
       const y = this.y + row * this.spacing;
       t.setText(up(it.label())).setY(y).setVisible(vis);
       const en = this.isEnabled(i);
-      t.setTint(!en ? 0x5a5e66 : i === this.index ? COLORS.gold : COLORS.ink);
+      t.setTint(!en ? 0x6a707a : COLORS.ink);
       const v = this.values[i];
-      if (v && it.value) v.setText(up(it.value())).setY(y).setVisible(vis);
+      if (v && it.value) v.setText(up(it.value())).setY(y).setVisible(vis).setTint(i === this.index ? COLORS.ink : COLORS.gold);
       this.hits[i]!.setY(y - 2).setVisible(vis);
       if (vis) this.hits[i]!.setInteractive(); else this.hits[i]!.disableInteractive();
     });
     const cur = this.texts[this.index];
     if (cur) {
       const left = this.opts.center ? cur.x - cur.width / 2 : cur.x;
-      this.cursor.setPosition(left - 10, cur.y).setVisible(cur.visible);
+      this.cursor.setPosition(left - 10, cur.y);
+      this.bar.setY(cur.y - Math.round((this.spacing - cur.height) / 2) - 1).setSize(this.scene.scale.width, this.spacing).setVisible(cur.visible);
     }
   }
 

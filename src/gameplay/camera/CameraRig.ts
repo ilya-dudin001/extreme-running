@@ -12,7 +12,7 @@ export class CameraRig {
   private cx = 0;
   private cy = 0;
   private baseY = 0;
-  lookAhead = 72;
+  lookAhead = 120; // runner at ~25% of the width when running (reference)
   deadZone = 22;
 
   constructor(private cam: Phaser.Cameras.Scene2D.Camera, private worldW: number, private worldH: number) {}
@@ -27,7 +27,7 @@ export class CameraRig {
 
   update(dt: number, t: CameraTarget): void {
     const W = this.cam.width, Hh = this.cam.height;
-    const speedK = Math.min(1, Math.max(0.35, Math.abs(t.vx) / 108));
+    const speedK = Math.min(1, Math.max(0.35, Math.abs(t.vx) / 58));
     const targetLook = t.facing * this.lookAhead * speedK;
     this.look += (targetLook - this.look) * (1 - Math.exp(-1.6 * dt));
     const desiredX = t.x + this.look - W / 2;

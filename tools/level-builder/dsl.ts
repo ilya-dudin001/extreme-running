@@ -34,7 +34,8 @@ export type Item =
   | { t: 'flag'; at: number; id: string; dy?: number }
   | { t: 'decor'; at: number; key: string; dy?: number; front?: boolean }
   | { t: 'checkpoint'; at: number; id: string }
-  | { t: 'pole'; at: number; dy: number; w?: number };
+  /** vertical lamp post standing on the surface (h = height above the surface) */
+  | { t: 'pole'; at: number; h?: number; dy?: number };
 
 export interface Waypoint { x: number; y: number }
 
@@ -71,8 +72,9 @@ export class LevelBuilder {
   oneWay(x: number, y: number, w: number, kind: OneWayKind): void {
     this.level.oneWays.push({ id: this.id('o'), x, y, w, kind });
   }
-  pole(x: number, y: number, w = 24, style: 'bar' | 'lamp' | 'pipe' = 'bar'): void {
-    this.level.poles.push({ id: this.id('p'), x, y, w, style });
+  /** vertical pole: centre x, top y, height h (lamp posts / pipes) */
+  pole(x: number, y: number, h: number, style: 'lamp' | 'pipe' = 'lamp'): void {
+    this.level.poles.push({ id: this.id('p'), x: Math.round(x), y: Math.round(y), h: Math.round(h), style });
   }
   decor(key: string, x: number, y: number, layer: DecorDef['layer'] = 'back', flip = false): void {
     this.level.decor.push({ key, x: Math.round(x), y: Math.round(y), layer, ...(flip ? { flip } : {}) });
@@ -118,7 +120,7 @@ export class LevelBuilder {
         case 'flag': this.flag(it.id, x, floorY - (it.dy ?? 0)); break;
         case 'checkpoint': this.checkpoint(it.id, x, floorY); break;
         case 'decor': this.decor(it.key, x, floorY - (it.dy ?? 0), it.front ? 'front' : 'back'); break;
-        case 'pole': this.pole(x, floorY - it.dy, it.w ?? 24, 'bar'); break;
+        case 'pole': { const h = it.h ?? Math.max(64, (it.dy ?? 58) + 22); this.pole(x, floorY - h, h, 'lamp'); break; }
         default: this.prop(it.t, x, floorY);
       }
     }
@@ -230,7 +232,7 @@ export class LevelBuilder {
     const sw = len / steps;
     const base = this.R;
     for (let i = 0; i < steps; i++) {
-      const top = rise > 0 ? base - (i + 1) * 4 : base + rise + (steps - i - 1) * 4;
+      const top = rise > 0 ? base - (i + 1) * 4 : base + (i + 1) * 4;
       this.solid(Math.round(this.x + i * sw), top, Math.ceil(sw) + 1, H - top + 20, 'block', style, { ledges: false });
     }
     this.x += len;
@@ -249,8 +251,6 @@ export class LevelBuilder {
     const startRoof = this.R;
     const nextRoof = startRoof + nextDy;
     this.solid(x0, GROUND, len, H - GROUND + 20, 'ground', opts.style ?? 'street');
-    this.items(x0, GROUND, streetItems);
-    this.decor('lamp', x0 + len * 0.35, GROUND - 56, 'back');
     this.decor('sign', x0 + len * 0.6, GROUND - 40, 'back');
     const ax1 = x0 + len;
     const steps: number[] = [];
@@ -258,21 +258,28 @@ export class LevelBuilder {
     const annexes = steps.map((yy, i) => ({ x: ax1 - (steps.length - i) * 44, y: yy, w: 44 }));
     for (const a of annexes) this.solid(a.x, a.y, a.w, GROUND - a.y + 40, 'building', 'shop', { roof: 'roof' });
     const annexStart = annexes.length ? annexes[0]!.x : ax1;
-    const midY = Math.min(startRoof, nextRoof);
+    // street furniture must leave a run-up in front of the annex steps
+    this.items(x0, GROUND, streetItems.filter((it) => x0 + it.at + 40 <= annexStart - 36 || it.t === 'flag' || it.t === 'decor' || it.t === 'checkpoint'));
     // upper
     const upper: Waypoint[] = [];
+    let poleWp: Waypoint | null = null;
     if (crossing === 'beam' || crossing === 'rail') {
       this.oneWay(x0, startRoof, len, crossing === 'beam' ? 'beam' : 'rail');
       upper.push({ x: x0 + len / 2, y: startRoof });
     } else if (crossing === 'pole' || crossing === 'poles') {
+      // lamp posts: jump from the roof edge onto the first one and slide down (or spin off)
       const span = annexStart - x0;
-      const count = crossing === 'poles' ? Math.max(2, Math.round(span / 140)) : 1;
+      const count = crossing === 'poles' ? Math.max(2, Math.round(span / 120)) : 1;
       for (let i = 0; i < count; i++) {
-        const px = x0 + 78 + i * 140;
-        this.pole(px, midY - 40, 36, 'bar');
-        this.decor('pipe', px + 15, midY - 40 - 32, 'back');
-        upper.push({ x: px + 18, y: midY - 10 });
+        const px = x0 + 30 + i * 120;
+        if (px > annexStart - 30) break;
+        const top = i === 0 ? startRoof - 22 : GROUND - 76;
+        if (this.level.solids.some((so) => px + 3 > so.x && px - 3 < so.x + so.w && top < so.y + so.h && GROUND > so.y + 1)) continue;
+        this.pole(px, top, GROUND - top, 'lamp');
+        if (i === 0) poleWp = { x: px, y: startRoof };
       }
+    } else {
+      this.decor('lamp', x0 + len * 0.35, GROUND - 56, 'back');
     }
     // lower
     const lower: Waypoint[] = [{ x: x0 + 24, y: GROUND }];
@@ -283,9 +290,10 @@ export class LevelBuilder {
     }
     lower.push({ x: annexStart - 16, y: GROUND });
     for (const a of annexes) lower.push({ x: a.x + a.w / 2, y: a.y });
-    for (const p of upper) this.wp(['main'], p.x, p.y);
+    const main = upper.length ? upper : [...(poleWp ? [poleWp] : []), ...lower];
+    for (const p of main) this.wp(['main'], p.x, p.y);
     for (const p of lower) this.wp(['safe'], p.x, p.y);
-    for (const p of opts.flag ? lower : upper) this.wp(['flags'], p.x, p.y);
+    for (const p of opts.flag ? lower : main) this.wp(['flags'], p.x, p.y);
     this.R = nextRoof;
     this.x = ax1;
     return this;
@@ -314,14 +322,15 @@ export class LevelBuilder {
     this.solid(x0, GROUND, len, H - GROUND + 20, 'ground', 'gravel');
     this.items(x0, GROUND, items);
     this.all(x0 + 20, GROUND);
-    for (let i = 1; i <= levels; i++) {
-      const y = GROUND - i * 40;
+    // planks every 20px (a standing jump clears ~22px), alternating sides
+    for (let i = 1; i <= levels * 2; i++) {
+      const y = GROUND - i * 20;
       const left = i % 2 === 1;
       const px = left ? x0 + 8 : x0 + len / 2 - 8;
       this.oneWay(px, y, len / 2, 'plank');
-      this.decor('pipe', left ? x0 + 8 : x0 + len - 14, y, 'back');
+      if (i % 2 === 0) this.decor('pipe', left ? x0 + 8 : x0 + len - 14, y, 'back');
       this.all(px + len / 4, y);
-      if (opts.flag && i === levels) { this.flag(opts.flag, px + len / 4 + 10, y); this.wp(['flags'], px + len / 4 + 10, y); }
+      if (opts.flag && i === levels * 2) { this.flag(opts.flag, px + len / 4 + 10, y); this.wp(['flags'], px + len / 4 + 10, y); }
     }
     this.decor('crane', x0 + len / 2 - 48, GROUND - 40 * levels - 130, 'back');
     this.x = x0 + len;
@@ -343,11 +352,12 @@ export class LevelBuilder {
     const upper: Waypoint[] = [];
     if (crossing === 'beam') { this.oneWay(x0, startRoof, len, 'beam'); upper.push({ x: x0 + len / 2, y: startRoof }); }
     if (crossing === 'poles') {
-      for (let px = x0 + 78; px < x0 + len - 60; px += 140) { this.pole(px, startRoof - 40, 36, 'bar'); upper.push({ x: px + 18, y: startRoof - 10 }); }
+      // mooring lamp posts on the piers: slide / spin tricks, the route stays on the piers
+      piers.forEach((p) => { if (p.w >= 30) this.pole(x0 + p.at + p.w / 2, GROUND - p.dy - 70, 70, 'lamp'); });
     }
-    for (const p of crossing === 'none' ? lower : upper) this.wp(['main'], p.x, p.y);
+    for (const p of crossing !== 'beam' ? lower : upper) this.wp(['main'], p.x, p.y);
     for (const p of lower) this.wp(['safe'], p.x, p.y);
-    for (const p of opts.flag || crossing === 'none' ? lower : upper) this.wp(['flags'], p.x, p.y);
+    for (const p of opts.flag || crossing !== 'beam' ? lower : upper) this.wp(['flags'], p.x, p.y);
     this.x = x0 + len;
     return this;
   }

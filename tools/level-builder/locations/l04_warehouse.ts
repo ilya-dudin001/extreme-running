@@ -16,7 +16,7 @@ export function build() {
   b.ground(160, [{ t: 'crate', at: 60 }], 'gravel');
   b.finish('finish', b.x - 60, GROUND);
   const missions = [
-    challenge(b, [{ kind: 'trick', trick: 'ledge_climb', count: 3 }, { kind: 'trick', trick: 'wall_run', count: 1 }], ['Stack Climber', 'Containers and warehouse walls: climb three ledges and wall-run at least once.'], ['Покоритель штабелей', 'Контейнеры и стены складов: заберись на три карниза и хотя бы раз пробеги по стене.'], { tutorial: [] }),
+    challenge(b, [{ kind: 'trick', trick: 'ledge_climb', count: 2 }, { kind: 'trick', trick: 'wall_climb', count: 2 }], ['Stack Climber', 'Containers and warehouse walls: climb out of two ledge hangs and climb two walls with UP presses.'], ['Покоритель штабелей', 'Контейнеры и стены складов: выберись из виса на карниз дважды и дважды залезь по стене нажатиями вверх.'], { tutorial: [] }),
     sprint(b, 'normal', ['Loading Bay Dash', 'The forklift driver bets you cannot beat his nephew to the gate.'], ['Рывок через погрузку', 'Водитель погрузчика спорит, что ты не обгонишь его племянника до ворот.']),
     flagHunt(b, ['Inventory Check', 'Five flags among containers, rooftops and the yard.'], ['Инвентаризация', 'Пять флагов среди контейнеров, крыш и двора.']),
     scoreRun(b, ['Heavy Metal', 'Metal roofs ring under your feet. Turn the noise into points.'], ['Тяжёлый металл', 'Железные крыши звенят под ногами. Преврати шум в очки.']),

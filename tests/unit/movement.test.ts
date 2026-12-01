@@ -83,7 +83,7 @@ describe('landing (original: drop 95 px without DOWN = hard landing; DOWN any ti
   });
   it('DOWN early in the fall (0.45 s before touchdown) still gives the soft landing at full speed', () => {
     const c = runner(dropWorld(), 250, 300);
-    const r = trace(c, 3, (t, cc) => ({ down: !cc.grounded && cc.y < 320 && cc.y > 312 }));
+    const r = trace(c, 3, (_t, cc) => ({ down: !cc.grounded && cc.y < 320 && cc.y > 312 }));
     expect(r.states).not.toContain('LAND_HARD');
     expect(r.states).toContain('LAND_SOFT');
     expect(tricks(r.events)).toContain('landing_roll');

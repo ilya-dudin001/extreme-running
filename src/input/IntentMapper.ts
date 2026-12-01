@@ -33,7 +33,7 @@ export class ClassicMapper implements IntentMapper {
     it.up = p.up;
     it.down = p.down;
     it.fwd = p[fwdKey] || p.action || p.interact;
-    it.back = p[backKey];
+    it.back = p[backKey] || p.back2;
     it.upHeld = h.up;
     it.downHeld = h.down;
     return it;

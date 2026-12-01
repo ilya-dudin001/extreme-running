@@ -1,6 +1,25 @@
 # Progress
 
-_Last updated: 2026-11-30 (v0.2 flow pass)_
+_Last updated: 2026-12-01 (v0.3 original-fidelity rework)_
+
+## v0.3 — controls, tricks and physics as in the original
+* Input: the measured four-direction contextual scheme (↑ ↓ FORWARD BACK, auto-run) is the
+  default; the trick button is now only an alias of FORWARD (Modern keeps Q for BACK).
+* Physics fitted to our reference captures (scaled ×0.673 to our runner): slow 61 px/s run,
+  0.18 s take-off, low fast rise and slow float, hard landings after ≈55 px without ↓, ↓ any time
+  in the air = soft landing, automatic edge hop and auto-turn at walls.
+* New moves: tiger vault, dash / spider / monkey-to-flip vaults, double flip, wall flip, fast
+  turn, 1–3-press wall climb with climb-over, ledge drop / push-off, vertical lamp posts
+  (slide / pole jump / pole spin), crash when flipping into a wall; removed wall run, bar swing
+  and sprint.
+* Animations: 34 skeletal animations with reference-inspired key poses (crouched jump, float,
+  hands-down hard landing, tiger dive, hang with knees up, pole hug).
+* Levels: DSL rebuilt around lamp posts, 20 px scaffold planks, run-ups before annexes, fixed
+  descending stairs; all 45 missions re-verified by the AI (rivals finish); objectives updated.
+* AI: rollouts stop at the route end, trick bonus only in score runs, objectives already met are
+  no longer farmed, standing at a wall ↑ jumps up it.
+* Tests: 97 unit (35 reference-conformance movement scenarios) + 18 e2e pass.
+
 
 ## v0.2 — smoother pacing and clearer trick controls
 * Research: only text sources were readable (Pocket Gamer review/preview: auto-run, moves from
@@ -87,12 +106,14 @@ _Last updated: 2026-11-30 (v0.2 flow pass)_
   phones the HUD text is very small. A dedicated 240×320 retro portrait layout is not implemented.
 * "Expanded desktop mode" (wider virtual viewport) is not implemented — every device sees the same
   480×270 area by design (fairness).
+* Not yet measured from the reference: obstacles, poles and multipliers above x1 (the captured
+  missions had none); those moves follow the help screens and our best estimate.
 * Slopes are not implemented (stairs are 4 px steps you run up/down); the level format has no
   slope objects.
 * AI navigation uses authored waypoint routes + simulation, not an explicit graph of labelled
   parkour edges; edges' "required movement" is discovered by the planner.
 * Art is procedurally generated: functional and coherent, but faces/expressions are minimal and
-  a few in-between poses (wall run, ledge climb) would benefit from a hand-drawn pass. The sprite
+  a few in-between poses (wall climb, ledge climb) would benefit from a hand-drawn pass. The sprite
   sheet contract for replacements is in the README.
 * Inputs are latched once per rendered frame: more than one tap of the same key within ~16 ms
   counts once.

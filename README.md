@@ -62,15 +62,20 @@ to the home screen (Android Chrome, iOS Safari "Add to Home Screen"). Saves live
 
 ## Controls
 
-**Classic (default, auto-run):** ←/→ start or turn · hold forward = sprint (and climb when
-hanging) · ↑ = the move in front of you (jump, vault, wall run, climb, wall jump, release a bar) ·
-↓ roll / drop / landing roll · ◎ Space = trick (flip in the air, hold back = back flip) · Esc pause ·
-R restart. An arrow above the runner shows which button does something right now.
+The original game's four-direction contextual scheme (see `docs/MOVEMENT_SPECIFICATION.md`).
 
-**Modern:** A/D move · Space or W jump / contextual move / climb · E trick · S/↓ roll/drop · Shift sprint.
+**Classic (default):** the runner runs by himself. FORWARD = the arrow you run towards, BACK = the
+opposite one.
+* **↑** jump · climb a wall (press 1–3 times) · climb from a hang · monkey / spider vault
+* **↓** roll · soft landing (any time in the air) · dash vault at an edge · drop from a hang · slide down a lamp post
+* **FORWARD** (also Space / ◎) tiger vault · front flip right after take-off · wall flip · pole jump
+* **BACK** turn · fast turn just before a wall · back flip · wall jump · push off a ledge · pole spin
+* Esc pause · R restart. An arrow above the runner shows the useful key right now.
 
-**Touch:** two pads (◀ ▶ and ▼ ◎ ▲, ◎ = trick) + pause; size, opacity and left-handed layout in Settings.
-**Gamepad:** d-pad/stick, A, B, X, RB, Start.
+**Modern:** A/D or ←/→ run and stop by hand · Space/W/↑ = ↑ · S/↓ = ↓ · E/◎ = FORWARD · Q = BACK.
+
+**Touch:** two pads (◀ ▶ and ▼ ◎ ▲) + pause; size, opacity and left-handed layout in Settings.
+**Gamepad:** d-pad/stick (all four directions), A / X = FORWARD, Y = ↑, B = ↓, LB = BACK, Start pause.
 
 ## Project layout
 See [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md). Highlights:
@@ -90,13 +95,13 @@ const b = new LevelBuilder({ id: 'example', theme: 'city', timeOfDay: 'sunset', 
   music: 'track_rooftops', ambient: 'wind', unlockStars: 0, facades: ['brick_red', 'panel'], seed: 1 });
 b.start(380, 400, 'brick_red', [{ t: 'ac_unit', at: 200 }]);          // first roof + 'start' spawn
 b.alley(56, 0, 300, 'panel', [{ t: 'bench', at: 120 }], { flag: 'f1' }); // gap with fire escape
-b.building(260, -60, 'concrete');                                      // 60 px step-up (ledge grab)
-b.street(280, 0, 'pole', [{ t: 'barrier', at: 90 }], { flag: 'f2' });  // bar above, street below
-b.building(300, -100, 'glass');                                        // 100 px wall: wall run
+b.building(260, -60, 'concrete');                                      // 60 px wall: jump + ↑ presses
+b.street(280, 0, 'pole', [{ t: 'barrier', at: 90 }], { flag: 'f2' });  // lamp post down, annex steps up
+b.building(300, -100, 'glass');                                        // 100 px wall: 3 ↑ presses
 b.finish('finish', b.x - 60, b.R);
 ```
 
-Segments: `start`, `building`, `alley`, `street` (pole / poles / beam / rail crossing),
+Segments: `start`, `building`, `alley`, `street` (lamp post / posts / beam / rail crossing),
 `ground`, `stairs`, `containers`, `scaffold`, `water` (piers + kill zone). Items: props
 (`bench`, `barrier`, `low_wall`, `ac_unit`, `vent`, `crate`, `dumpster`, `planter`, `railing`,
 `fence`), `overhang`, `crates2`, `container`, `pole`, `checkpoint`, `flag`, `decor`.
@@ -110,8 +115,9 @@ time limits / score targets are derived from the AI run. You can then open the J
 nudge objects (keep ids unique) — the game validates level data on load (errors are shown in dev
 builds) and `npm run validate:levels` runs in CI/`npm run build`.
 
-Design rules: step-ups ≤72 px (jump-grab) or ≤110 px (wall run with run-up), drops >93 px need a
-landing roll, every pit needs an exit, never place props right before a wall-run wall.
+Design rules: follow the measured physics — run `npx vite-node tools/level-builder/probe/probe.ts`
+to see what the runner can clear (jump ≈22 px high / ≈55 px long, walls up to ≈110 px with 1–3 ↑
+presses, drops beyond ≈55 px need ↓ in the air); every pit needs an exit.
 
 ## Creating / replacing assets
 
@@ -121,11 +127,10 @@ characters are rendered from skeletal poses (`characters.py` → edit `anim_defs
 result (dev menu → Animation Lab, press G for the asset gallery).
 
 To use hand-drawn sprites instead, keep the contract:
-* `public/assets/characters/<id>.png` — 64×64 frames, one row per animation, `columns` frames wide;
+* `public/assets/characters/<id>.png` — 64×96 frames, one row per animation, `columns` frames wide;
 * `public/assets/characters/<id>.json` — `{ frameWidth, frameHeight, columns, animations: { name:
-  { row, frames, fps, loop, originX, originY } } }` with the 31 animation names used today;
-  ledge animations are anchored on the ledge corner, `pole_swing` has 16 orientations anchored on
-  the bar. Add every imported asset with its licence to `assets/LICENSES.md`.
+  { row, frames, fps, loop, originX, originY } } }` with the 34 animation names used today
+  (frames 64×96); ledge animations are anchored on the ledge corner, pole animations on the hands. Add every imported asset with its licence to `assets/LICENSES.md`.
 
 ## Testing
 

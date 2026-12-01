@@ -1,3 +1,4 @@
+import { trickLabel } from './HudScene';
 import Phaser from 'phaser';
 import { App } from '../core/App';
 import { BaseScene } from './BaseScene';
@@ -257,7 +258,7 @@ export class BriefingScene extends BaseScene {
     if (m.type === 'score') lines.push(t('brief.target', { n: m.targetScore ?? 0 }));
     if (m.type === 'sprint' && m.rival) lines.push(t('brief.rival'));
     for (const o of m.objectives ?? []) {
-      if (o.kind === 'trick') lines.push(t('obj.trick', { trick: o.trick === 'vault' ? t('obj.vault') : o.trick === 'any_roll' ? t('obj.any_roll') : t(`trick.${o.trick}`), n: o.count }));
+      if (o.kind === 'trick') lines.push(t('obj.trick', { trick: trickLabel(o.trick), n: o.count }));
       if (o.kind === 'multiplier') lines.push(t('obj.multiplier', { n: o.value }));
       if (o.kind === 'noStumble') lines.push(t('obj.noStumble'));
       if (o.kind === 'reachFinish') lines.push(t('obj.reachFinish'));

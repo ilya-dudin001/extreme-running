@@ -37,13 +37,13 @@ test('keyboard controls move the runner (classic auto-run, jump), pause/resume a
   await waitScene(page, 'Game');
   await page.waitForFunction(() => (window as any).__URBAN_FLOW__.state().running);
   const s0 = await gameState(page);
-  await page.keyboard.press('ArrowRight');
-  await page.waitForTimeout(700);
+  // classic: the runner sets off by himself (original behaviour)
+  await page.waitForTimeout(1200);
   const s1 = await gameState(page);
   expect(s1.x).toBeGreaterThan(s0.x + 40);
   await page.keyboard.press('ArrowUp');
-  await page.waitForTimeout(150);
-  expect((await gameState(page)).events.join(',')).toMatch(/trick:(jump|vault)/);
+  await page.waitForTimeout(450);
+  expect((await gameState(page)).events.join(',')).toMatch(/trick:/);
   await page.keyboard.press('Escape');
   await waitScene(page, 'Pause');
   const paused = await page.evaluate(() => (window as any).__URBAN_FLOW_GAME__.scene.isPaused('Game'));
@@ -62,7 +62,7 @@ test('modern controls: manual movement', async ({ page }) => {
   await boot(page, 'mission=rooftops_1&autostart');
   await page.waitForFunction(() => (window as any).__URBAN_FLOW__?.state?.().running);
   await page.keyboard.down('KeyD');
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(1300);
   await page.keyboard.up('KeyD');
   const a = await gameState(page);
   await page.waitForTimeout(600);

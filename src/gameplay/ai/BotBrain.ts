@@ -46,9 +46,13 @@ export class BotBrain {
 
   /** extra rollout reward per trick (QA bots use it to satisfy challenge objectives) */
   preferTricks: Record<string, number> = {};
+  /** reward for any scoring trick in a rollout (score runs / show-off rivals); 0 = pure racing line */
+  style = 0;
 
-  /** Reward the tricks a challenge mission asks for (used by QA and the demo autopilot). */
-  preferObjectives(objectives: { kind: string; trick?: string }[] = []): this {
+  /** Reward the tricks a challenge mission asks for (used by QA and the demo autopilot); done = objectives already met. */
+  preferObjectives(objectives: { kind: string; trick?: string }[] = [], done: boolean[] = []): this {
+    this.preferTricks = {};
+    objectives = objectives.filter((_o, i) => !done[i]);
     for (const o of objectives) {
       if (o.kind !== 'trick' || !o.trick) continue;
       for (const n of ALL_TRICKS) if (trickMatches(o.trick, n) && n !== 'jump') this.preferTricks[n] = 60;
@@ -128,10 +132,12 @@ export class BotBrain {
       for (const e of sim.drainEvents()) {
         if (e.kind === 'mistake') penalty += e.severity === 'major' ? 500 : 150;
         if (e.kind === 'respawn') penalty += 1000;
-        if (e.kind === 'trick' && e.trick !== 'jump') bonus += 3 + (this.preferTricks[e.trick] ?? 0);
+        if (e.kind === 'trick' && e.trick !== 'jump') bonus += this.style + (this.preferTricks[e.trick] ?? 0);
       }
       if (sim.state === 'RESPAWN') { penalty += 1500; break; }
       idx = BotBrain.advance(route, idx, sim);
+      // route done inside the rollout: earlier arrival is better, nothing after it counts
+      if (idx >= route.waypoints.length) { bonus += (steps - i) * 0.5; break; }
     }
     const w = route.waypoints[Math.min(idx, route.waypoints.length - 1)];
     const dist = w ? Math.hypot(w.x - sim.x, (w.y - sim.y) * 1.5) : 0;
@@ -159,7 +165,7 @@ export class BotBrain {
       return it;
     }
     const s = c.state;
-    const busy = s === 'ROLL' || s === 'STUMBLE' || s === 'RECOVERY' || s === 'LAND_HARD' || s === 'GET_UP' || s === 'CLIMB_OVER' || s === 'LEDGE_CLIMB' || s === 'LEDGE_GRAB' || s === 'TIGER_START' || s === 'DIVE_ROLL' || s === 'POLE_SPIN' || s === 'TURN' || s === 'WALL_CONTACT';
+    const busy = s === 'ROLL' || s === 'STUMBLE' || s === 'RECOVERY' || s === 'LAND_HARD' || s === 'GET_UP' || s === 'CLIMB_OVER' || s === 'LEDGE_CLIMB' || s === 'LEDGE_GRAB' || s === 'TIGER_START' || s === 'DIVE_ROLL' || s === 'POLE_SPIN' || s === 'TURN';
     if (this.cooldown > 0 || busy) return it;
     this.cooldown = this.prof.interval;
     const opts: Option[] = [{ action: 'none', at: 0 }];

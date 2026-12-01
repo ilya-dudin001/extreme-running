@@ -127,6 +127,7 @@ export class GameScene extends Phaser.Scene {
     this.lastX = this.ctrl.x;
 
     this.autopilot = new URLSearchParams(location.search).has('demo') && def.parRoute ? new BotBrain(def.parRoute, 'perfect', def.parSeed ?? 7).preferObjectives(def.objectives) : null;
+    if (this.autopilot && def.type === 'score') this.autopilot.style = 4;
     this.countdown = def.type === 'sprint' ? 3.2 : 0.9;
     this.scene.launch('Hud', { game: this });
     layout.setInGame(true);
@@ -295,6 +296,7 @@ export class GameScene extends Phaser.Scene {
     App.save.data.stats.tricks++;
     App.save.data.stats.trickCounts[trick] = (App.save.data.stats.trickCounts[trick] ?? 0) + 1;
     this.handleMissionEvents(this.mission.onTrick(trick));
+    this.autopilot?.preferObjectives(this.mission.def.objectives, this.mission.objectiveDone);
     this.log(`trick:${trick}`);
     if (this.tutorial?.untilTrick && matchesTrick(this.tutorial.untilTrick, trick)) this.dismissed.add(this.tutorial.zone);
     if (trick === 'jump') return;

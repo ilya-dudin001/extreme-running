@@ -6,7 +6,7 @@ import { LOW_OBSTACLE_MAX, edgeAhead, findObstacleAhead, findObstacleBelow, find
 
 interface Ledge { cx: number; cy: number; id: string }
 interface WallRef { faceX: number; topY: number; id: string }
-interface Climb { x0: number; y0: number; x1: number; y1: number; t: number; dur: number; id: string }
+interface Climb { x0: number; y0: number; x1: number; y1: number; t: number; dur: number; id: string; award: boolean }
 
 export interface ControllerSnapshot {
   x: number; y: number; vx: number; vy: number; facing: 1 | -1; state: MoveState; stateTime: number;
@@ -196,6 +196,17 @@ export class PlayerController {
     }
     if (s === 'WALL_CONTACT') {
       this.vx = 0;
+      if (this.upBuf > 0) {
+        // standing at a wall: jump up it (UP presses in the air climb on)
+        this.upBuf = 0;
+        this.vx = this.facing * 12;
+        this.vy = -c.jumpVelocity;
+        this.grounded = false;
+        this.airTime = 0;
+        this.setState('AIRBORNE');
+        this.sfx('jump');
+        return;
+      }
       this.physics(dt, false);
       if (this.stateTime >= c.wallBumpTime) this.setState('TURN');
       return;
@@ -305,6 +316,11 @@ export class PlayerController {
     const overhang = hit.y + hit.h < this.y - 2;
     if (overhang || (height <= LOW_OBSTACLE_MAX + 0.5 && hit.vault)) {
       if (this.lastHitSpeed > 25) { this.stumble(overhang ? 'hit_head' : 'tripped', false); return true; }
+      if (!overhang) {
+        // walking into a waist-high obstacle: clamber over it (slow, no points)
+        const W: WallRef = { faceX: this.facing === 1 ? hit.x : hit.x + hit.w, topY: hit.y, id: hit.id };
+        if (this.roomOnTop(W)) { this.startClimbOver(W, false); return true; }
+      }
       return false;
     }
     // a wall: fast turn (armed by BACK just before) or the automatic stop-and-turn
@@ -571,7 +587,11 @@ export class PlayerController {
     if (above <= c.climbOverReach + this.wallUps * c.wallClimbStep) {
       if (this.roomOnTop(W)) { this.startClimbOver(W); return true; }
     }
-    if (above <= c.grabReach + this.wallUps * c.wallClimbStep) return this.grabLedge(W);
+    if (above <= c.grabReach + this.wallUps * c.wallClimbStep) {
+      if (this.grabLedge(W)) return true;
+      // too close to the floor to hang: a low wall is simply climbed over
+      if (this.roomOnTop(W)) { this.startClimbOver(W); return true; }
+    }
     return false;
   }
 
@@ -581,9 +601,9 @@ export class PlayerController {
     return this.world.isFree({ x: tx - this.hw, y: W.topY - c.bodyHeight, w: c.bodyWidth, h: c.bodyHeight - 0.5 });
   }
 
-  private startClimbOver(W: WallRef): void {
+  private startClimbOver(W: WallRef, award = true): void {
     const c = this.cfg;
-    this.climb = { x0: this.x, y0: this.y, x1: W.faceX + this.facing * 8, y1: W.topY, t: 0, dur: c.climbOverDuration * Math.max(0.5, Math.min(1.2, (this.y - W.topY) / 40)), id: W.id };
+    this.climb = { x0: this.x, y0: this.y, x1: W.faceX + this.facing * 8, y1: W.topY, t: 0, dur: c.climbOverDuration * Math.max(0.5, Math.min(1.2, (this.y - W.topY) / 40)), id: W.id, award };
     this.vx = 0; this.vy = 0;
     this.setState('CLIMB_OVER');
     this.sfx('climb');
@@ -605,7 +625,7 @@ export class PlayerController {
       this.grounded = this.checkGround();
       this.vx = this.facing * this.cfg.runSpeed * 0.6;
       this.resetAir();
-      this.trick('wall_climb', 1, C.id);
+      if (C.award) this.trick('wall_climb', 1, C.id);
       this.setState('START_RUN');
     }
   }
@@ -723,7 +743,10 @@ export class PlayerController {
       this.setState('WALL_CONTACT');
       return;
     }
-    if (!findWallAhead(this.world, this, 2)) { this.wall = null; this.setState('FALL'); }
+    if (!findWallAhead(this.world, this, 2)) {
+      if (this.tryWallTop()) return;
+      this.wall = null; this.setState('FALL');
+    }
   }
 
   // =========================================================================

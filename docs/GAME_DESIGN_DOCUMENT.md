@@ -15,18 +15,21 @@ A retro 2D arcade parkour game for the browser, in the spirit of the 2007 featur
 
 ## Characters
 **Dex** (orange hoodie, spiky hair) and **Nova** (teal top, yellow sleeves, ponytail). Identical
-collision and abilities; each has the full animation set (31 animations, 218 frames).
+collision and abilities; each has the full animation set (34 animations).
 
 ## Controls
-* **Classic (default):** auto-run once started. ←/→ start/turn, hold forward = sprint and
-  auto-climb, forward tap = contextual move, ↑ = the move in front of you (jump / vault / wall run /
-  climb / wall jump / bar release), ↓ roll / drop / landing roll, ◎ (Space) = trick: flip in the
-  air (hold back = back flip). Esc pause, R restart. A prompt above the runner shows what to press.
-* **Modern:** A/D or ←/→ move, Space or W jump / contextual / climb, S roll/drop, E = trick,
-  Shift sprint.
-* **Touch:** ◀ ▶ (move pad) and ▼ ◎(trick) ▲ (action pad), pause button; multitouch, configurable size,
-  opacity and left-handed layout. **Gamepad:** d-pad/stick, A jump/action, B down, X context,
-  RB sprint, Start pause.
+Original four-direction contextual scheme (v0.3, measured from the reference game; full table in
+`MOVEMENT_SPECIFICATION.md`).
+* **Classic (default):** the runner runs by himself. **↑** jump · climb a wall (1–3 presses) ·
+  climb from a hang · monkey/spider vault. **↓** roll · soft landing (any time in the air) · dash
+  vault at an edge · drop from a hang · slide down a pole. **FORWARD** (arrow you run towards)
+  tiger vault · front flip right after take-off · wall flip · pole jump. **BACK** turn · fast turn
+  at a wall · back flip · wall jump · push off a ledge · pole spin. Space / ◎ = FORWARD.
+  Esc pause, R restart. Prompt arrows above the runner show what to press.
+* **Modern:** A/D or ←/→ run and stop by hand, Space/W/↑ = ↑, S/↓ = ↓, E/◎ = FORWARD, Q = BACK.
+* **Touch:** ◀ ▶ and ▼ ◎ ▲ pads (◎ = FORWARD), pause; multitouch, configurable size, opacity and
+  left-handed layout. **Gamepad:** d-pad/stick (all four directions), A / X = FORWARD, Y = ↑, B = ↓,
+  LB = BACK, Start pause.
 
 ## FLOW & scoring
 `points = base × multiplier × variety × quality` (rounded to 5). Multiplier ×1…×8 rises each time
@@ -85,15 +88,16 @@ completion opens one more — you never need to finish everything. Completion % 
 Records: best time, best score, best medal, attempts; statistics: runs, play time, tricks,
 distance, favourite trick. Personal-best ghost per mission.
 
-## Level design rules (enforced by the DSL and the validator)
-* Step-ups ≤ 72 px are jump-grab ledges; 73–110 px require a wall run with a clear run-up.
-* Drops > 93 px require a landing roll; > 300 px are brutal.
-* Every alley has full-width fire-escape balconies every 40 px up to 36 px below the lower roof —
-  no pit without an exit.
-* Every street crossing has an upper line (bar/bars/beam/rail) and a lower line (street furniture
-  + stepped annexes).
-* Water = respawn at the last checkpoint (with a major FLOW penalty), never instant game over.
-* Flags never inside geometry; spawns must stand on ground; poles need swing clearance.
+## Level design rules (enforced by the DSL, the validator and the AI build)
+* Geometry follows the measured physics (`tools/level-builder/probe/probe.ts`): a jump rises
+  ≈22 px and flies ≈55 px; walls are climbed with 1–3 ↑ presses (≈110 px with a run-up); low
+  props (≤20 px) are vaulted, tripped over at speed or clambered over slowly.
+* Drops beyond ≈55 px need ↓ in the air (soft landing), otherwise a hard landing.
+* Alleys have fire-escape balconies every 40 px; scaffolds have planks every 20 px; street
+  crossings have a lamp post at the roof edge (slide down), street furniture and 48 px annex steps
+  back up, or a beam/rail at roof height.
+* Street furniture keeps a run-up in front of annex steps; water = respawn at the last checkpoint.
+* Flags never inside geometry; spawns must stand on ground; poles never inside solids.
 
 ## Local multiplayer
 Pass-and-play tournament for 2–4 players: names, characters, number of rounds, a fixed or random

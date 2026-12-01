@@ -15,7 +15,7 @@ export function build() {
   b.alley(64, 110, 280, 'concrete', [{ t: 'bench', at: 120 }]);
   b.finish('finish', b.x - 60, b.R);
   const missions = [
-    challenge(b, [{ kind: 'multiplier', value: 5 }, { kind: 'noStumble' }], ['Bull Market', 'Reach FLOW x5 without a single stumble. The city never sleeps, neither should your combo.'], ['Бычий рынок', 'Набери FLOW x5 без единой ошибки. Город не спит - и комбо тоже.'], { tutorial: [] }),
+    challenge(b, [{ kind: 'multiplier', value: 4 }, { kind: 'trick', trick: 'flip', count: 3 }], ['Bull Market', 'Reach FLOW x4 and land three flips. The city never sleeps, neither should your combo.'], ['Бычий рынок', 'Набери FLOW x4 и чисто приземли три сальто. Город не спит - и комбо тоже.'], { tutorial: [] }),
     sprint(b, 'hard', ['After Hours', 'A night-shift trader runs the towers for fun. Beat her.'], ['После закрытия', 'Трейдер ночной смены бегает по башням ради удовольствия. Обгони её.']),
     flagHunt(b, ['Insider Info', 'Five flags hidden between the towers. Use the lights to find them.'], ['Инсайд', 'Пять флагов спрятаны между башнями. Ищи по огням.']),
     scoreRun(b, ['High Frequency', 'Fast trades, fast tricks. Maximise your returns.'], ['Высокочастотная торговля', 'Быстрые сделки, быстрые трюки. Максимизируй прибыль.']),

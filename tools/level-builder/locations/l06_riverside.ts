@@ -18,7 +18,7 @@ export function build() {
   b.ground(240, [{ t: 'railing', at: 60 }, { t: 'bench', at: 150 }], 'dock');
   b.finish('finish', b.x - 60, GROUND);
   const missions = [
-    challenge(b, [{ kind: 'trick', trick: 'pole_swing', count: 1 }, { kind: 'trick', trick: 'any_roll', count: 1 }], ['Over the Water', 'Swing across the river on a bridge bar and roll out of a big landing. Keep your feet dry.'], ['Над водой', 'Перелети реку на турнике моста и уйди в кувырок после большого прыжка. Не замочи ноги.'], { tutorial: [{ zone: 'tut_pole_r', textKey: 'tut.pole', untilTrick: 'pole_swing' }] }),
+    challenge(b, [{ kind: 'trick', trick: 'pole', count: 1 }, { kind: 'trick', trick: 'any_roll', count: 1 }], ['Over the Water', 'Swing across the river on a bridge bar and roll out of a big landing. Keep your feet dry.'], ['Над водой', 'Перелети реку на турнике моста и уйди в кувырок после большого прыжка. Не замочи ноги.'], { tutorial: [{ zone: 'tut_pole_r', textKey: 'tut.pole', untilTrick: 'pole' }] }),
     sprint(b, 'normal', ['Bridge Run', 'The river crew races from bridge to bridge. Keep your feet dry.'], ['Забег по мостам', 'Речная команда бегает от моста к мосту. Не замочи ноги.']),
     flagHunt(b, ['Pier Pressure', 'Some flags are on the piers. Some are on the roofs. All of them are yours.'], ['Флаги на причалах', 'Часть флагов на причалах, часть на крышах. Все твои.']),
     scoreRun(b, ['River Flow', 'Flow like the river: no stops, no splashes.'], ['Речной поток', 'Двигайся как река: без остановок и без брызг.']),

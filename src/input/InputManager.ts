@@ -130,6 +130,7 @@ export class InputManager {
     now.down = b(13) || ay > 0.6 || b(1);
     now.action = b(0);
     now.interact = b(2);
+    now.back2 = b(4);
     now.sprint = b(5) || b(7);
     now.pause = b(9);
     now.confirm = b(0);

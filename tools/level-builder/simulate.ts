@@ -31,6 +31,7 @@ export function simulateMission(level: LevelData, def: MissionDef, route: BotRou
   const c = new PlayerController(world, sp.x, sp.y);
   const bot = new BotBrain(route, difficulty, seed);
   bot.preferObjectives(def.objectives);
+  if (def.type === 'score') bot.style = 4;
   const flow = new FlowSystem();
   const m = new MissionRuntime(ignoreTimeLimit ? { ...def, timeLimit: 600 } : def, level);
   let mistakes = 0, respawns = 0;
@@ -40,7 +41,7 @@ export function simulateMission(level: LevelData, def: MissionDef, route: BotRou
     const it = bot.decide(c);
     c.step(SIM_DT, it);
     for (const e of c.drainEvents()) {
-      if (e.kind === 'trick') { flow.registerTrick(e.trick, e.quality, e.obstacleId); m.onTrick(e.trick); tricks[e.trick] = (tricks[e.trick] ?? 0) + 1; }
+      if (e.kind === 'trick') { flow.registerTrick(e.trick, e.quality, e.obstacleId); m.onTrick(e.trick); tricks[e.trick] = (tricks[e.trick] ?? 0) + 1; bot.preferObjectives(def.objectives, m.objectiveDone); }
       if (e.kind === 'mistake') { flow.registerMistake(e.severity, e.reason); m.onMistake(); mistakes++; }
       if (e.kind === 'respawn') { respawns++; const cp = m.lastCheckpoint(); if (cp) { c.x = cp.x; c.y = cp.y; } }
     }

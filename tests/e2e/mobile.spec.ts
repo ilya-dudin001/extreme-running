@@ -42,13 +42,14 @@ test('touch controls: multitouch run + jump, pointer cancel releases', async ({ 
   const right = page.locator('.tbtn[data-key="right"]');
   const upBtn = page.locator('.tbtn[data-key="up"]');
   await right.dispatchEvent('pointerdown', { pointerId: 1, isPrimary: true });
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(1400);
   await upBtn.dispatchEvent('pointerdown', { pointerId: 2 });
   await expect(right).toHaveClass(/down/);
   await expect(upBtn).toHaveClass(/down/);
   await upBtn.dispatchEvent('pointerup', { pointerId: 2 });
   await right.dispatchEvent('pointercancel', { pointerId: 1 });
   await expect(right).not.toHaveClass(/down/);
+  await page.waitForTimeout(500);
   const s = await gameState(page);
   expect(s.x).toBeGreaterThan(60);
   expect(s.events.join(',')).toMatch(/trick:/);

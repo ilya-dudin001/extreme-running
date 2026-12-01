@@ -111,7 +111,11 @@ export class HudScene extends Phaser.Scene {
 }
 
 function trickShort(trick: string): string {
-  if (trick === 'vault') return t('obj.vault');
-  if (trick === 'any_roll') return t('obj.any_roll');
+  return trickLabel(trick);
+}
+
+/** Objective label for a trick id or a trick group (vault / flip / wall / pole / any_roll / move). */
+export function trickLabel(trick: string): string {
+  if (['vault', 'flip', 'wall', 'pole', 'any_roll', 'move'].includes(trick)) return t(`obj.${trick}`);
   return t(`trick.${trick}`);
 }
